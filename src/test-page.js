@@ -448,6 +448,9 @@ function createCase(htmlString) {
             const scriptText = script.textContent;
             script.remove();
             const s = document.createElement('script');
+            for (const { name, value } of script.attributes) {
+                s.setAttribute(name, value);
+            }
             s.text = scriptText;
             node.appendChild(s);
         } catch (e) {}

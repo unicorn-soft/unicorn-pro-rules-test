@@ -5,7 +5,7 @@
         "desc": "DIV에 포함된 'ads-base'를 'removed'로 치환",
         "scriptlet": "trusted-replace-node-text",
         "scriptletParams": ["DIV", "ads-base", "removed"],
-        "target": "<div class='target'><script>window.rpnt_1 = null;(function(){const container=document.currentScript.parentElement;const el=document.createElement('div');el.textContent='This content has ads-base content';container.appendChild(el);const update=function(){window.rpnt_1=el.textContent;};update();const mo=new MutationObserver(function(){update();mo.disconnect();});mo.observe(el,{childList:true,subtree:true});}())</script></div>",
+        "target": "<div class='target'><script>window.rpnt_1 = null;(function(){const container=document.currentScript.parentElement;const el=document.createElement('div');el.textContent='This content has ads-base content';container.appendChild(el);const update=function(){window.rpnt_1=el.textContent;};update();const mo=new MutationObserver(function(){update();mo.disconnect();});mo.observe(el,{childList:true,subtree:true,characterData:true});}())</script></div>",
         "verification": "textEquals:window.rpnt_1:This content has removed content"
     },
     {
@@ -14,7 +14,7 @@
         "desc": "DIV에 포함된 'ads-alias_first'을 'removed'로 치환",
         "scriptlet": "trusted-rpnt",
         "scriptletParams": ["DIV", "ads-alias_first", "removed"],
-        "target": "<div class='target'><script>window.rpnt_1a1 = null;(function(){const container=document.currentScript.parentElement;const el=document.createElement('div');el.textContent='This content has ads-alias_first content';container.appendChild(el);const update=function(){window.rpnt_1a1=el.textContent;};update();const mo=new MutationObserver(function(){update();mo.disconnect();});mo.observe(el,{childList:true,subtree:true});}())</script></div>",
+        "target": "<div class='target'><script>window.rpnt_1a1 = null;(function(){const container=document.currentScript.parentElement;const el=document.createElement('div');el.textContent='This content has ads-alias_first content';container.appendChild(el);const update=function(){window.rpnt_1a1=el.textContent;};update();const mo=new MutationObserver(function(){update();mo.disconnect();});mo.observe(el,{childList:true,subtree:true,characterData:true});}())</script></div>",
         "verification": "textEquals:window.rpnt_1a1:This content has removed content"
     },
     {
@@ -23,7 +23,7 @@
         "desc": "DIV에 포함된 'ads-alias_second'를 'removed'로 치환",
         "scriptlet": "rpnt",
         "scriptletParams": ["DIV", "ads-alias_second", "removed"],
-        "target": "<div class='target'><script>window.rpnt_1a2 = null;(function(){const container=document.currentScript.parentElement;const el=document.createElement('div');el.textContent='This content has ads-alias_second content';container.appendChild(el);const update=function(){window.rpnt_1a2=el.textContent;};update();const mo=new MutationObserver(function(){update();mo.disconnect();});mo.observe(el,{childList:true,subtree:true});}())</script></div>",
+        "target": "<div class='target'><script>window.rpnt_1a2 = null;(function(){const container=document.currentScript.parentElement;const el=document.createElement('div');el.textContent='This content has ads-alias_second content';container.appendChild(el);const update=function(){window.rpnt_1a2=el.textContent;};update();const mo=new MutationObserver(function(){update();mo.disconnect();});mo.observe(el,{childList:true,subtree:true,characterData:true});}())</script></div>",
         "verification": "textEquals:window.rpnt_1a2:This content has removed content"
     },
     {
@@ -41,16 +41,16 @@
         "desc": "DIV 텍스트의 'promo'를 정규식 /promo/로 치환",
         "scriptlet": "trusted-replace-node-text",
         "scriptletParams": ["DIV", "/promo/", "removed"],
-        "target": "<div class='target'><script>window.rpnt_3 = null;(function(){const container=document.currentScript.parentElement;const el=document.createElement('div');el.textContent='This has promo marker';container.appendChild(el);const update=function(){window.rpnt_3=el.textContent;};update();const mo=new MutationObserver(function(){update();mo.disconnect();});mo.observe(el,{childList:true,subtree:true});}())</script></div>",
+        "target": "<div class='target'><script>window.rpnt_3 = null;(function(){const container=document.currentScript.parentElement;const el=document.createElement('div');el.textContent='This has promo marker';container.appendChild(el);const update=function(){window.rpnt_3=el.textContent;};update();const mo=new MutationObserver(function(){update();mo.disconnect();});mo.observe(el,{childList:true,subtree:true,characterData:true});}())</script></div>",
         "verification": "textEquals:window.rpnt_3:This has removed marker"
     },
     {
         "id": "4",
-        "title": "SCRIPT 소스 평가 영향 테스트",
-        "desc": "정적 SCRIPT에서만 동작. 스크립트가 실행(평가)되기 전에 소스가 바뀌어 실행 결과가 달라지는지 확인 (isTestText → isChangeText)",
+        "title": "동적으로 추가한 SCRIPT의 치환과 실행",
+        "desc": "동적으로 추가한 스크립트의 변수 이름이 <strong>isTestText</strong>에서 <strong>isChangeText</strong>로 바뀌고, 치환된 코드가 실행되는지 확인합니다.<br><br><strong>확인 방법</strong><br>1. 4번 규칙을 적용한 뒤 페이지를 새로고침합니다.<br>2. 개발자 도구 콘솔에 <strong>window.rpnt_4</strong>를 입력합니다.<br>3. <strong>\"ok\"</strong>이면 성공입니다.<br>이때 <strong>window.isChangeText</strong>는 <strong>\"tester\"</strong>, <strong>window.isTestText</strong>는 <strong>undefined</strong>입니다. 4번 규칙을 끄면 <strong>\"fail\"</strong>이 나옵니다.",
         "scriptlet": "trusted-replace-node-text",
         "scriptletParams": ["SCRIPT", "isTestText", "isChangeText"],
-        "target": "<div class='target'>정적 스크립트 테스트 (scriptlet-test.html에 삽입됨)</div>",
+        "target": "<div class='target'><script type='text/plain' id='rpnt_4_source'>window.isTestText='tester';</script><script>(function(){const source=document.currentScript.parentElement.querySelector('#rpnt_4_source');const originalKey='is'+'Test'+'Text';const replacementKey='is'+'Change'+'Text';window.rpnt_4=null;delete window[originalKey];delete window[replacementKey];document.head.appendChild(source);queueMicrotask(()=>{const script=document.createElement('script');script.textContent=source.textContent;source.replaceWith(script);script.remove();window.rpnt_4=window[originalKey]===undefined&&window[replacementKey]==='tester'?'ok':'fail';});})();</script></div>",
         "verification": "textEquals:window.rpnt_4:ok"
     },
     {
@@ -115,5 +115,18 @@
         ],
         "target": "<div class='target'><div id='rpnt_9_el'></div></div>",
         "verification": "textEquals:window.rpnt_9_flag:RPNT_QA_REPL"
+    },
+    {
+        "id": "10",
+        "title": "중괄호가 포함된 함수 주입과 원래 코드 실행",
+        "desc": "중괄호(<strong>{}</strong>)가 든 rpnt 규칙이 스크립트 원문을 치환한 뒤, 추가한 함수와 페이지의 원래 함수가 둘 다 실행되는지 확인합니다.<br><br><strong>확인 방법</strong><br>1. 10번 규칙을 적용한 뒤 페이지를 새로고침합니다.<br>2. 개발자 도구 콘솔에 <strong>window.rpnt_10</strong>을 입력합니다.<br>3. <strong>\"true|true|preserved\"</strong>이면 성공입니다.<br>순서대로 추가한 함수 실행, 원래 함수 실행, 대조값 유지를 뜻합니다.<br>규칙을 끄면 추가한 함수가 실행되지 않아 <strong>\"false|true|preserved\"</strong>가 나옵니다.",
+        "scriptlet": "rpnt",
+        "scriptletParams": [
+            "SCRIPT",
+            "(function rpntInjectionTest(",
+            ";(function(){window.rpnt_10_injected=true;})();(function rpntInjectionTest("
+        ],
+        "target": "<div class='target'><script type='text/plain' id='rpnt_10_source'>(function rpntInjectionTest(){window.rpnt_10_originalRan=true;})();</script><script>(function(){const source=document.currentScript.parentElement.querySelector('#rpnt_10_source');window.rpnt_10=null;window.rpnt_10_injected=false;window.rpnt_10_originalRan=false;window.rpnt_10_control='untouched';document.head.appendChild(source);queueMicrotask(()=>{const script=document.createElement('script');script.textContent=source.textContent;source.replaceWith(script);script.remove();window.rpnt_10=[window.rpnt_10_injected===true,window.rpnt_10_originalRan===true,window.rpnt_10_control==='untouched'?'preserved':'changed'].join('|');});})();</script></div>",
+        "verification": "textEquals:window.rpnt_10:true|true|preserved"
     }
 ]

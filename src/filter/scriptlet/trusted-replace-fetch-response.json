@@ -11,9 +11,9 @@
     {
         "id": "2",
         "title": "정규식 치환",
-        "desc": "Fetch 응답에서 숫자를 모두 제거",
+        "desc": "/api/replace-data2의 Fetch 응답에서 숫자를 모두 제거",
         "scriptlet": "trusted-replace-fetch-response",
-        "scriptletParams": ["/\\d+/"],
+        "scriptletParams": ["/\\d+/", "", "url:/api/replace-data2"],
         "target": "<div class='target'><script>window.trfr_2 = null; fetch('/api/replace-data2').then(res => res.text()).then(data => { window.trfr_2 = data; }).catch(e => {});</script></div>",
         "verification": "textEquals:window.trfr_2:Price is  dollars"
     },

@@ -109,12 +109,12 @@
     },
     {
         "id": "12",
-        "title": "타입 불일치 시 고정 안 됨",
-        "desc": "문자열 프로퍼티(window.document.title)에 숫자 고정 시도 → 타입 불일치로 고정되지 않음을 확인타입 불일치로 인해 고정되지 않기 때문에 규칙을 추가해도 테스트 실패가 정상입니다.",
+        "title": "숫자로 고정한 속성에 문자열 대입",
+        "desc": "속성을 먼저 읽고 사이트가 <code>\"site-value\"</code>를 대입한 뒤 다시 읽습니다.<br>규칙을 적용하면 <strong>처음에 숫자 <code>0</code></strong>을 읽고, <strong>문자열 대입 후에는 <code>\"site-value\"</code></strong>를 읽을 수 있는지 확인합니다.",
         "scriptlet": "set-constant",
-        "scriptletParams": ["document.title", "0"],
-        "target": "<div class='target'><script>(function(){window.set_typeMismatchAttempted=false;let orig=document.title;try{Object.defineProperty(document,'title',{configurable:true,get:function(){return orig;},set:function(v){window.set_typeMismatchAttempted=true;orig=v;}});}catch(e){window.set_typeMismatchAttempted=true;}window.checkSetTypeMismatch=function(){const flag=window.set_typeMismatchAttempted===true;const same=document.title===orig;return flag && same;};})();</script></div>",
-        "verification": "functionCall:checkSetTypeMismatch:true"
+        "scriptletParams": ["set_typeMismatchValue", "0"],
+        "target": "<div class='target'><script>(function(){const before=window.set_typeMismatchValue;window.set_typeMismatchValue='site-value';window.set_typeMismatchResult={before:before,after:window.set_typeMismatchValue};})();</script></div>",
+        "verification": "jsonEquals:window.set_typeMismatchResult:{\"before\":0,\"after\":\"site-value\"}"
     },
     {
         "id": "13",
