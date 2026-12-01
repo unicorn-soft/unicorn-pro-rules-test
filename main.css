@@ -119,6 +119,43 @@ pre,
     margin-top: 0.25rem;
 }
 
+.rule-conflict-note {
+    margin-top: 0.75rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid #e3cfaa;
+    border-radius: 0.5rem;
+    background: #fffbf2;
+    color: #493717;
+    font-size: 0.875rem;
+}
+
+.rule-conflict-note h3 {
+    margin: 0;
+    font-size: 0.95rem;
+}
+
+.rule-conflict-note dl {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 0.375rem 1rem;
+    margin: 0.5rem 0 0;
+}
+
+.rule-conflict-note dt {
+    font-weight: 600;
+}
+
+.rule-conflict-note dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 480px) {
+    .rule-conflict-note dl {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
 .buttons.scriptlet-buttons {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
