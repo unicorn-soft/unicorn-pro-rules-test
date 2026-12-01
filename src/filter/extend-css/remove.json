@@ -2,8 +2,8 @@
     {
         "id": "1",
         "filter": "div#case1.target:has-text(remove-test):remove()",
-        "title": "style() 테스트",
-        "desc": "style()의 기본 형태를 테스트합니다.",
+        "title": ":remove() 테스트",
+        "desc": "규칙에 맞는 요소가 페이지에서 제거되는지 확인합니다.<br><strong>remove-test</strong>가 포함된 요소를 페이지에서 제거합니다.<br>해당 요소가 페이지 구조에서 사라지고 대조 요소는 계속 보이면 성공입니다.",
         "target": "<div id=\"case1\" class=\"target\">remove-test</div>"
     }
 ]

@@ -3,7 +3,7 @@
         "id": "1",
         "filter": "div#case1.target:has(li:has-text(/[0-9]/))",
         "title": "has()의 중첩 확장 CSS 테스트",
-        "desc": "has()의 기본적인 중첩 유형을 테스트합니다.",
+        "desc": "has()의 기본적인 중첩 유형을 테스트합니다.<br>목록 항목에 <strong>123</strong>처럼 숫자가 들어 있으면 조건과 일치합니다.<br>목록을 감싼 상자 전체가 숨겨져야 합니다.",
         "target": "<div id=\"case1\" class=\"target\"><ul><li>123</li></ul></div>",
         "checkStyle": {
             "display": "none"
@@ -13,7 +13,7 @@
         "id": "2",
         "filter": "h1#case2.target:has(> span:has-text(/[0-9]/))",
         "title": "중첩 확장 CSS prefix 테스트",
-        "desc": "중첩 시 Argument의 시작이 <code>></code>인 경우를 테스트합니다.",
+        "desc": "중첩 시 Argument의 시작이 <code>></code>인 경우를 테스트합니다.<br>제목 바로 안의 <code>span</code>에 숫자 <strong>1</strong>이 들어 있습니다.<br>이 조건에 맞으면 테스트 대상인 제목이 숨겨져야 합니다.",
         "target": "<h1 id=\"case2\" class=\"target\"><span>1</span></h1>",
         "checkStyle": {
             "display": "none"
@@ -23,7 +23,7 @@
         "id": "3",
         "filter": "#case3.target > h1:has(> span:has-text(/[0-9]/)):upward(1)",
         "title": "중첩 확장 CSS + 조합 테스트",
-        "desc": "중첩 및 조합한 경우를 테스트합니다.",
+        "desc": "중첩 및 조합한 경우를 테스트합니다.<br>제목 안에서 숫자 <strong>999</strong>가 들어 있는 요소를 조건으로 찾습니다.<br>제목에서 한 단계 위로 올라가 제목을 감싼 상자를 숨겨야 합니다.",
         "target": "<div id=\"case3\" class=\"target\"><h1><span>999</span></h1></div>",
         "checkStyle": {
             "display": "none"
@@ -33,7 +33,7 @@
         "id": "4",
         "filter": "#case4 > li.target:matches-css(color: rgb(0, 0, 255))",
         "title": "matches-css() 특수 케이스 테스트",
-        "desc": "matches-css() css value가 괄호를 포함한 경우를 테스트합니다.",
+        "desc": "matches-css() css value가 괄호를 포함한 경우를 테스트합니다.<br>목록 항목 <strong>Blue text</strong>의 글자색이 <code>rgb(0, 0, 255)</code>인지 확인합니다.<br>파란색과 일치하면 그 항목이 숨겨져야 합니다.",
         "target": "<div id=\"case4\"><li class=\"target\" style=\"color:#0000ff\">Blue text</li></div>",
         "checkStyle": {
             "display": "none"
@@ -43,7 +43,7 @@
         "id": "5",
         "filter": "#case5.target:has(> div:matches-css(background-color: rgb(0, 0, 255)))",
         "title": "중첩 시 matches-css() 특수 케이스 테스트",
-        "desc": "중첩 시 matches-css() css value가 괄호를 포함한 경우를 테스트합니다.",
+        "desc": "중첩 시 matches-css() css value가 괄호를 포함한 경우를 테스트합니다.<br>상자 바로 안의 <strong>Blue BG</strong> 요소는 배경색이 <code>rgb(0, 0, 255)</code>입니다.<br>이 색과 일치하면 바깥 상자 전체가 숨겨져야 합니다.",
         "target": "<div id=\"case5\" class=\"target\"><div style=\"background-color:#0000ff;\">Blue BG</div></div>",
         "checkStyle": {
             "display": "none"
@@ -53,7 +53,7 @@
         "id": "6",
         "filter": "div#case6.target:has(li:has-text(/[0-9]/), ol)",
         "title": "has()의 다중Param 테스트",
-        "desc": "has()의 Argument가 확장 CSS를 포함하며 다수인 경우를 테스트합니다.",
+        "desc": "has()의 Argument가 확장 CSS를 포함하며 다수인 경우를 테스트합니다.<br>목록에 <strong>456</strong>처럼 숫자가 포함된 항목이 있거나, 번호가 매겨진 목록이 있으면 조건과 일치합니다.<br>이 예시에는 두 조건이 모두 있고, 목록을 감싼 상자가 숨겨져야 합니다.",
         "target": "<div id=\"case6\" class=\"target\"><ul><li>456</li></ul><ol><li>Text only</li></ol></div>",
         "checkStyle": {
             "display": "none"
@@ -63,7 +63,7 @@
         "id": "7",
         "filter": "#case7 li.target:not(li:has-text(/[0-9]/))",
         "title": "not()의 중첩 확장 CSS 테스트",
-        "desc": "not()의 기본적인 중첩 유형을 테스트합니다.",
+        "desc": "not()의 기본적인 중첩 유형을 테스트합니다.<br><strong>No digits here</strong>에는 숫자가 하나도 없습니다.<br>숫자가 없는 목록 항목을 고르는 규칙이므로 이 항목이 숨겨져야 합니다.",
         "target": "<div id=\"case7\"><ul><li class=\"target\">No digits here</li></ul></div>",
         "checkStyle": {
             "display": "none"
@@ -73,7 +73,7 @@
         "id": "8",
         "filter": ":has(> h1#case8:has-text(/E/)) h1:upward(.target)",
         "title": "Root Subject 테스트",
-        "desc": "Root에서 확장 CSS를 사용할 때 Subject가 없는 경우를 테스트합니다.",
+        "desc": "Root에서 확장 CSS를 사용할 때 Subject가 없는 경우를 테스트합니다.<br><strong>Example</strong>처럼 대문자 E가 들어 있는 제목을 바로 안에 둔 요소를 찾습니다.<br>그 제목에서 위로 올라가 가장 가까운 대상 상자를 숨겨야 합니다.",
         "target": "<div class=\"target\"><h1 id=\"case8\">Example</h1></div>",
         "checkStyle": {
             "display": "none"
@@ -83,7 +83,7 @@
         "id": "9",
         "filter": "#case9.target > li:not(:upward(ol) > li):upward(1)",
         "title": "Argument Subject 테스트(with not())",
-        "desc": "Argument의 Root가 확장 CSS이며 Subject가 없을 경우를 테스트합니다.",
+        "desc": "Argument의 Root가 확장 CSS이며 Subject가 없을 경우를 테스트합니다.<br><strong>Outside OL</strong> 항목은 번호가 매겨진 목록(<code>ol</code>) 안에 들어 있지 않습니다.<br>이 항목이 들어 있는 바로 위 상자가 숨겨져야 합니다.",
         "target": "<div id=\"case9\" class=\"target\"><li>Outside OL</li></div>",
         "checkStyle": {
             "display": "none"
@@ -93,7 +93,7 @@
         "id": "10",
         "filter": "#case10 h1.target:has(:matches-css(color: rgb(255, 0, 0)))",
         "title": "Argument Subject 테스트(with has())",
-        "desc": "Argument의 Root가 확장 CSS이며 Subject가 없을 경우를 테스트합니다.",
+        "desc": "Argument의 Root가 확장 CSS이며 Subject가 없을 경우를 테스트합니다.<br><strong>Title Red</strong> 제목 안의 <strong>Red</strong>는 제목의 빨간 글자색을 상속받습니다.<br>안쪽 요소의 글자색이 <code>rgb(255, 0, 0)</code>과 일치하면 제목 전체가 숨겨져야 합니다.",
         "target": "<div id=\"case10\"><h1 class=\"target\" style=\"color:#ff0000;\">Title <span>Red</span></h1></div>",
         "checkStyle": {
             "display": "none"
@@ -103,7 +103,7 @@
         "id": "11",
         "filter": "div#case11.target:has(li) > :upward(1)",
         "title": "Path Subject 테스트",
-        "desc": "Path에서 확장 CSS를 사용할 때 Subject가 없는 경우를 테스트합니다.",
+        "desc": "Path에서 확장 CSS를 사용할 때 Subject가 없는 경우를 테스트합니다.<br>상자 안에 <strong>List item</strong>이 있는 목록이 있습니다.<br>목록에서 한 단계 위로 올라가 목록을 직접 감싼 상자가 숨겨져야 합니다.",
         "target": "<div id=\"case11\" class=\"target\"><ul><li>List item</li></ul></div>",
         "checkStyle": {
             "display": "none"
@@ -112,8 +112,10 @@
     {
         "id": "12",
         "filter": "h1#case12:has(> span:has-text(/[0-9]/)):upward(1) ~ :has(ul) ul.target",
-        "title": "복잡한 확장 CSS 테스트",
-        "desc": "복잡한 selector 테스트입니다.",
+        "title": "숫자가 있는 제목 뒤의 목록만 숨기기",
+        "desc": "<strong>999</strong>가 들어 있는 제목을 조건으로 찾고, 그 뒤 블록의 <strong>Some item 목록</strong>만 숨깁니다.<br>999가 들어 있는 제목은 계속 보여야 합니다.",
+        "testTargetLabel": "Some item 목록",
+        "testControl": { "selector": "#case12", "label": "숫자 999가 있는 제목" },
         "target": "<div><div><h1 id=\"case12\"><span>999</span></h1></div><div><ul class=\"target\"><li>Some item</li></ul></div></div>",
         "checkStyle": {
             "display": "none"
@@ -122,8 +124,9 @@
     {
         "id": "13",
         "filter": "div#case13:has(li) > ul:upward(1) li.target",
+        "testTarget": "li.target",
         "title": "확장 CSS 테스트",
-        "desc": "일반적인 케이스 테스트입니다.",
+        "desc": "일반적인 케이스 테스트입니다.<br>목록에서 한 단계 위로 올라가 바깥 상자를 찾은 뒤, 그 안의 <strong>Item 13</strong> 항목을 고릅니다.<br>Item 13만 숨겨지고 바깥 상자 자체는 남아야 합니다.",
         "target": "<div id=\"case13\" class=\"target\"><ul><li class=\"target\">Item 13</li></ul></div>",
         "checkStyle": {
             "display": "none"
@@ -132,9 +135,11 @@
     {
         "id": "14",
         "filter": "#case14 > div.target:not([id]):matches-css(background-color: rgb(255, 254, 249)):has(+ div:not([id]))",
-        "title": "버그 케이스 - 1",
-        "desc": "버그 케이스",
-        "target": "<div id=\"case14\"><div class=\"target\" style=\"background-color: rgb(255, 254, 249);\"><p>이 div는 .target 클래스이고, ID가 없습니다.</p><p>배경색은 #fffef9 (rgb(255, 254, 249)) 입니다.</p></div><div><p>이것은 .target 바로 뒤에 오는 div이며, ID가 없습니다.</p></div></div>",
+        "title": "배경색과 바로 뒤 요소 조건으로 숨기기",
+        "desc": "<strong>앞 요소</strong>는 ID가 없고 배경색이 <code>#fffef9</code>이며, <strong>바로 뒤 요소</strong>도 ID가 없습니다.<br>이 조건을 만족하면 앞의 연한 노란색 요소만 숨겨지고, 뒤 요소는 계속 보여야 합니다.",
+        "testTargetLabel": "앞의 연한 노란색 요소",
+        "testControl": { "selector": ".target + div", "label": "바로 뒤의 요소" },
+        "target": "<div id=\"case14\"><div class=\"target\" style=\"background-color: rgb(255, 254, 249);\"><p>앞의 연한 노란색 요소</p></div><div><p>바로 뒤의 요소</p></div></div>",
         "checkStyle": {
             "display": "none"
         }

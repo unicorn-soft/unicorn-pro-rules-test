@@ -57,7 +57,10 @@ module.exports = {
         }),
         new MiniCssExtractPlugin(),
         new CopyPlugin({
-            patterns: [{ from: 'public/mockServiceWorker.js', to: '.' }],
+            patterns: [
+                { from: 'public/mockServiceWorker.js', to: '.' },
+                { from: 'public/unicorn-logo.svg', to: '.' },
+            ],
         }),
     ],
 };

@@ -3,6 +3,9 @@ import './style/global.css';
 import './style/test-page.css';
 import testCase from './index';
 import { createRuleString } from './utils/createRuleString.js';
+import { createCase } from './test-case-target.js';
+import { bindRuleListControls } from './test-rule-controls.js';
+import { mountTestPage, mountScriptletCase, mountCosmeticCase } from './test-page-view.js';
 import { verifyGlobalValue } from './scriptlet-verifiers/global-value-check.js';
 import { verifyJsonPrune } from './scriptlet-verifiers/json-prune.js';
 import { verifyJsonPruneXhrResponse } from './scriptlet-verifiers/json-prune-xhr-response.js';
@@ -40,6 +43,8 @@ const STORAGE_VERIFICATION_TYPES = new Set([
 ]);
 
 async function enableMocking() {
+    if (location.pathname.endsWith('/extend-css-test.html')) return;
+
     // GitHub Pages(project pages)는 보통 /<repo>/ 경로에서 서비스됨.
     // MSW 기본값은 /mockServiceWorker.js 를 찾기 때문에, 현재 페이지 기준으로 url/scope를 명시한다.
     const serviceWorkerUrl = new URL(
@@ -137,11 +142,11 @@ function renderRulesCopy(type, currentCase) {
 
     const toggleButton = document.createElement('button');
     toggleButton.type = 'button';
-    toggleButton.textContent = '모두보기';
+    toggleButton.textContent = '테스트 규칙 보기';
 
     const copyButton = document.createElement('button');
     copyButton.type = 'button';
-    copyButton.textContent = '복사하기';
+    copyButton.textContent = '테스트 규칙 전체 복사';
 
     buttons.appendChild(toggleButton);
     buttons.appendChild(copyButton);
@@ -165,40 +170,20 @@ function renderRulesCopy(type, currentCase) {
 
     const rulesContainer = document.createElement('div');
     rulesContainer.className = 'rules-container';
+    rulesContainer.id = 'test-rules';
+    toggleButton.setAttribute('aria-controls', rulesContainer.id);
     const pre = document.createElement('pre');
     pre.textContent = rulesText;
     rulesContainer.appendChild(pre);
 
-    let isOpen = false;
-    toggleButton.addEventListener('click', () => {
-        isOpen = !isOpen;
-        if (isOpen) {
-            rulesContainer.classList.add('open');
-            toggleButton.textContent = '숨기기';
-        } else {
-            rulesContainer.classList.remove('open');
-            toggleButton.textContent = '모두보기';
-        }
-    });
-
-    if (navigator && navigator.clipboard) {
-        copyButton.addEventListener('click', () => {
-            const textToCopy = rulesText.trim();
-            navigator.clipboard
-                .writeText(textToCopy)
-                .then(() => {
-                    alert('규칙이 복사되었습니다!');
-                })
-                .catch((err) => {});
-        });
-    }
+    bindRuleListControls(toggleButton, copyButton, rulesContainer, rulesText);
 
     section.appendChild(title);
     section.appendChild(desc);
     section.appendChild(buttons);
     section.appendChild(rulesContainer);
 
-    document.body.insertBefore(section, document.body.firstChild);
+    mountTestPage(section, type);
 }
 
 function createTestSection(
@@ -209,6 +194,10 @@ function createTestSection(
         target,
         filter,
         checkStyle,
+        testTarget,
+        testTargetLabel,
+        testControl,
+        consoleCommand,
         scriptlet,
         scriptletParams,
         verification,
@@ -218,6 +207,13 @@ function createTestSection(
     pageType,
     activeRun
 ) {
+    if (!scriptlet) {
+        mountCosmeticCase({
+            id, title, desc, target, filter, checkStyle, testTarget, testTargetLabel, testControl,
+        });
+        return;
+    }
+
     const section = document.createElement('section');
     section.id = `s_${id}`;
 
@@ -341,7 +337,9 @@ function createTestSection(
 
     section.appendChild(filtersEl);
 
-    document.body.appendChild(section);
+    mountScriptletCase(section, divTitle, filterCode.textContent, {
+        id, consoleCommand, comparison: Boolean(comparisonBoxes), verification,
+    });
 
     if (targetEl && comparisonBoxes) {
         observeComparisonResult(
@@ -432,51 +430,6 @@ function getActiveRun(type) {
         }
     } catch (error) {}
     return null;
-}
-
-function createCase(htmlString) {
-    const tmp = document.createElement('div');
-    if (!htmlString) return tmp;
-
-    tmp.innerHTML = htmlString;
-    const node = tmp.childNodes[0];
-    if (!node) return tmp;
-
-    const scripts = Array.from(node.querySelectorAll('script'));
-    scripts.forEach((script) => {
-        try {
-            const scriptText = script.textContent;
-            script.remove();
-            const s = document.createElement('script');
-            for (const { name, value } of script.attributes) {
-                s.setAttribute(name, value);
-            }
-            s.text = scriptText;
-            node.appendChild(s);
-        } catch (e) {}
-    });
-
-    attachShadowTemplates(node);
-    node.classList.add('case');
-    return node;
-}
-
-function attachShadowTemplates(root) {
-    const templates = Array.from(
-        root.querySelectorAll('template[shadowrootmode="open"]')
-    );
-
-    templates.forEach((template) => {
-        const host = template.parentElement;
-        if (!host || host.shadowRoot) return;
-
-        try {
-            const shadowRoot = host.attachShadow({ mode: 'open' });
-            shadowRoot.appendChild(template.content);
-            template.remove();
-            attachShadowTemplates(shadowRoot);
-        } catch (e) {}
-    });
 }
 
 function observeTargetDisplay(

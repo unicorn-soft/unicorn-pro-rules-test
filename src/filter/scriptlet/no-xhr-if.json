@@ -110,7 +110,7 @@
     {
         "id": "13",
         "title": "XHR이 다시 재정의돼도 요청 차단 유지",
-        "desc": "유니콘의 요청 차단 규칙을 적용한 뒤 다른 코드가 XHR을 다시 재정의합니다. 새 XHR 계층이 실제로 실행되고 대상 요청은 정상 완료 상태의 빈 응답으로 차단되는지 확인합니다.",
+        "desc": "유니콘의 요청 차단 규칙을 적용한 뒤 다른 코드가 XHR을 다시 재정의합니다.<br>새 XHR 계층이 실제로 실행되고 대상 요청은 정상 완료 상태의 빈 응답으로 차단되는지 확인합니다.",
         "scriptlet": "no-xhr-if",
         "scriptletParams": ["url:/api/redefine-nxif-constructor"],
         "target": "<div class='target'><script>window.nxif_noXhrIfTestData13=null;(function(){const UnicornXHR=window.XMLHttpRequest;const response=Object.getOwnPropertyDescriptor(UnicornXHR.prototype,'response');if(!response||!response.get)return;let openCalls=0;let sendCalls=0;let responseCalls=0;class ExternalXHR extends UnicornXHR{};ExternalXHR.prototype.open=new Proxy(UnicornXHR.prototype.open,{apply(target,xhr,args){openCalls++;return Reflect.apply(target,xhr,args);}});ExternalXHR.prototype.send=new Proxy(UnicornXHR.prototype.send,{apply(target,xhr,args){sendCalls++;return Reflect.apply(target,xhr,args);}});Object.defineProperty(ExternalXHR.prototype,'response',{configurable:true,get(){responseCalls++;return response.get.call(this);}});window.XMLHttpRequest=ExternalXHR;try{const xhr=new window.XMLHttpRequest();xhr.open('GET','/api/redefine-nxif-constructor');xhr.onload=function(){const value=xhr.response;window.nxif_noXhrIfTestData13={externalServiceApplied:openCalls>0&&sendCalls>0&&responseCalls>0,status:xhr.status,readyState:xhr.readyState,response:value};};xhr.send();}finally{window.XMLHttpRequest=UnicornXHR;}})();</script></div>",

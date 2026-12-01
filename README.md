@@ -14,9 +14,9 @@
 ### 기본 테스트 절차
 
 1. [데모 사이트](https://unicorn-soft.github.io/unicorn-pro-rules-test/)에 접속
-2. Home 페이지의 Test Filters 섹션에서 규칙 복사 (`복사하기` 버튼 사용)
+2. 홈에서 유형을 선택하고 테스트 페이지에서 확인할 규칙을 복사
 3. 복사한 규칙을 Unicorn Pro 사용자 규칙에 추가
-4. Test Pages의 유형별 버튼으로 이동하여 테스트 진행
+4. 테스트 페이지를 새로고침한 뒤 결과 확인. 쿠키·저장소 테스트는 사이드바에서 같은 항목을 다시 선택
 
 ### 테스트 성공 기준
 
@@ -116,12 +116,12 @@
 
 ### 2) “새 유형(type)”을 추가하려면
 
-JSON만 추가하는 게 아니라 `src/index.js`에 해당 JSON을 import 하고 `testCase` 맵에 등록해야 Home/테스트 페이지에서 인식됩니다.
+JSON만 추가하는 게 아니라 `src/test-cases.js`에 해당 JSON을 import 하고 `testCase` 맵에 등록해야 Home/테스트 페이지에서 인식됩니다.
 
 - 예: `src/filter/scriptlet/my-new-type.json`을 만들었다면
-- `src/index.js`에 import 추가
+- `src/test-cases.js`에 import 추가
 - `testCase['my-new-type'] = myNewTypeCases` 등록
-- Home 페이지에서 접근 링크가 필요하면 `public/index.html`의 버튼 목록에 추가(선택)
+- 홈과 사이드바의 테스트 링크는 `testCase`에서 생성됩니다.
 
 ### 3) 검증 방식(왜 빨간 박스가 사라지는가)
 
