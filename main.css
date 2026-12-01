@@ -14,21 +14,56 @@ body > * {
     max-width: 800px;
 }
 
-@media (max-width: 768px) {
-    body > * {
-        margin: 1rem;
-    }
+.test-guide summary {
+    color: #475467;
+    font-weight: 600;
+    cursor: pointer;
 }
 
-.container {
+.container,
+.test-cards > section {
+    padding: clamp(1rem, 4vw, 1.5rem);
+    border: 1px solid #dfe4ea;
+    border-radius: 0.875rem;
     background: #fff;
-    border: 1px solid #ccc;
-    box-sizing: border-box;
-    padding: 1rem;
+    color: #182230;
 }
 
-.container.copy-all {
-    display: none;
+:is(button, .button-link) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.375rem 0.75rem;
+    border: 1px solid #c7d4e6;
+    border-radius: 0.4375rem;
+    background: #f5f8fd;
+    color: #294877;
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.5;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+
+:is(button, .button-link):not(:disabled):hover {
+    background: #e8effa;
+}
+
+:is(button, .button-link):focus-visible {
+    outline: 2px solid #385f9b;
+    outline-offset: 2px;
+}
+
+button:disabled {
+    opacity: 0.55;
+    cursor: default;
+}
+
+.test-steps {
+    margin: 0.75rem 0 0;
+    padding-inline-start: 1.5rem;
 }
 
 .title {
@@ -36,53 +71,12 @@ body > * {
     font-size: 1.5rem;
 }
 
-.desc {
-    font-size: 0.9rem;
-    color: #555;
-    margin-top: 0.25rem;
-}
-
 .buttons {
     display: flex;
+    flex-wrap: wrap;
     gap: 0.5rem;
     margin-top: 1rem;
     margin-bottom: 1rem;
-}
-
-.buttons.scriptlet-buttons {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 0.5rem;
-    margin-top: 1rem;
-    margin-bottom: 1rem;
-}
-
-button {
-    padding: 0.5rem 1rem;
-    font-size: 1rem;
-    cursor: pointer;
-    border: 1px solid #ccc;
-    background: #eee;
-    transition: background 0.2s;
-}
-
-button:hover {
-    background: #ddd;
-}
-
-.button-link {
-    display: inline-block;
-    padding: 0.5rem 1rem;
-    font-size: 1rem;
-    text-decoration: none;
-    border: 1px solid #ccc;
-    background: #eee;
-    color: #333;
-    transition: background 0.2s;
-}
-
-.button-link:hover {
-    background: #ddd;
 }
 
 .rules-container {
@@ -111,6 +105,26 @@ pre,
     -webkit-user-select: text;
     -moz-user-select: text;
     -ms-user-select: text;
+}
+
+@media (max-width: 768px) {
+    body > * {
+        margin: 1rem;
+    }
+}
+
+.desc {
+    font-size: 0.9rem;
+    color: #555;
+    margin-top: 0.25rem;
+}
+
+.buttons.scriptlet-buttons {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 0.5rem;
+    margin-top: 1rem;
+    margin-bottom: 1rem;
 }
 
 

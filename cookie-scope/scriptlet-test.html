@@ -1,23 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Scriptlet Test Page</title><script src="./test.js"></script><script>(function () {
-                const params = new URLSearchParams(location.search);
-                const script = document.currentScript;
-
-                // rpnt_4 테스트 (trusted-replace-node-text 페이지에서 실행)
-                if (params.get('type') === 'trusted-replace-node-text') {
-                    window.rpnt_4 = null;
-                    delete window.isTestText;
-                    delete window.isChangeText;
-                    window.isTestText = 'tester';
-                    const testKey = 'is' + 'Test' + 'Text';
-                    const changeKey = 'is' + 'Change' + 'Text';
-                    const ok =
-                        window[testKey] === undefined &&
-                        window[changeKey] === 'tester';
-                    window.rpnt_4 = ok ? 'ok' : 'fail';
-                } else {
-                    script.remove();
-                }
-            })();</script><script>var rnt_script_marker;
+<!doctype html><html lang="ko"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Scriptlet Test Page</title><script>var rnt_script_marker;
             if (
                 new URLSearchParams(location.search).get('type') ===
                 'remove-node-text'
@@ -25,4 +6,4 @@
                 window.rnt_4 = 'executed';
             } else {
                 document.currentScript.remove();
-            }</script><script defer="defer" src="../testPage.a503b1db16a9e627f2da.js"></script><link href="../testPage.css" rel="stylesheet"></head><body></body></html>
+            }</script><script defer="defer" src="../testPage.2ee29bbb422bb2d2fd7f.js"></script><link href="../testPage.css" rel="stylesheet"></head><body></body></html>
