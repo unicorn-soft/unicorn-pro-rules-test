@@ -1,7 +1,7 @@
-import { worker } from './mocks/browser';
+import { worker } from './mocks/browser.js';
 import './style/global.css';
 import './style/test-page.css';
-import testCase from './index';
+import testCase from './index.js';
 import { createRuleString } from './utils/createRuleString.js';
 import { verifyGlobalValue } from './scriptlet-verifiers/global-value-check.js';
 import { verifyJsonPrune } from './scriptlet-verifiers/json-prune.js';
@@ -418,7 +418,6 @@ function resetStorageCookieState(type, currentCase) {
     });
 
     sessionStorage.removeItem(runStorageKey(type));
-    window.dispatchEvent(new Event('storage-test-reset'));
 }
 
 function getActiveRun(type) {

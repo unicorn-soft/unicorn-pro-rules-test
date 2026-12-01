@@ -2,7 +2,9 @@
     "name": "unicorn-pro-rules-test",
     "version": "2.2.1",
     "author": "Somfist",
+    "type": "module",
     "scripts": {
+        "test": "node --test tests/*.test.*",
         "dev": "npx msw init public/ --save && webpack serve --mode development",
         "build": "npx msw init public/ --save && webpack --mode production",
         "deploy": "npm run build && npx gh-pages -d dist",

@@ -278,7 +278,7 @@ const noXhrIfHandlers = Object.keys(noXhrIfMockResponses).map((path) => {
     });
 });
 
-export const noFetchIfMockResponses = {
+const noFetchIfMockResponses = {
     '/api/fetch-block1': 'original-response-fetch-block1',
     '/api/fetch-block6-request': 'original-response-fetch-block6-request',
     '/api/fetch-allow6-request': 'original-response-fetch-allow6-request',

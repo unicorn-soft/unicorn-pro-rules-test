@@ -1,24 +1,26 @@
-const path = require('path');
-const HtmlWebpackPlugin = require('html-webpack-plugin');
-const MiniCssExtractPlugin = require('mini-css-extract-plugin');
-const CopyPlugin = require('copy-webpack-plugin');
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import HtmlWebpackPlugin from 'html-webpack-plugin';
+import MiniCssExtractPlugin from 'mini-css-extract-plugin';
+import CopyPlugin from 'copy-webpack-plugin';
 
+const root = fileURLToPath(new URL('.', import.meta.url));
 const isProd = process.env.NODE_ENV === 'production';
 
-module.exports = {
+export default {
     entry: {
         main: './src/index.js',
         testPage: './src/test-page.js',
     },
     devtool: isProd ? false : 'source-map',
     output: {
-        path: path.resolve(__dirname, 'dist'),
+        path: path.resolve(root, 'dist'),
         filename: '[name].[contenthash].js',
         clean: true,
     },
     devServer: {
         static: {
-            directory: path.join(__dirname, 'public'),
+            directory: path.join(root, 'public'),
         },
         port: 3000,
         client: false,
