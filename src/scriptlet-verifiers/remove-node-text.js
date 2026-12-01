@@ -1,3 +1,4 @@
+import { recordObservation } from '../test-results.js';
 import { runWithPolling } from './polling.js';
 
 export function verifyRemoveNodeText(targetEl, verification, parentBox) {
@@ -67,29 +68,26 @@ export function verifyRemoveNodeText(targetEl, verification, parentBox) {
     const runCheck = () => {
         try {
             const actualValue = eval(target);
+            recordObservation(parentBox, actualValue);
 
             // equals 타입에서 undefined 체크
             if (type === 'equals' && expected === 'undefined') {
                 if (actualValue === undefined) {
-                    parentBox.setAttribute('success', '');
                     return true;
                 }
-                parentBox.removeAttribute('success');
                 return false;
             }
 
             if (actualValue === null || actualValue === undefined) return false;
 
             if (checkMatch(actualValue)) {
-                parentBox.setAttribute('success', '');
                 return true;
             }
-        } catch (e) {}
-        try {
-            parentBox.removeAttribute('success');
-        } catch (e) {}
+        } catch (e) {
+            recordObservation(parentBox, undefined, undefined, e);
+        }
         return false;
     };
 
-    runWithPolling(runCheck);
+    runWithPolling(runCheck, { parentBox });
 }

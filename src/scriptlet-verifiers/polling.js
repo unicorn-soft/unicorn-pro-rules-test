@@ -1,54 +1,44 @@
+import { recordObservation, setResultStatus } from '../test-results.js';
+
 export function runWithPolling(
     runCheck,
-    { interval = 100, timeout = 10000 } = {}
+    { interval = 100, timeout = 10000, parentBox } = {}
 ) {
     if (typeof runCheck !== 'function') return;
-
-    if (runCheck()) return;
-
-    const checkInterval = setInterval(() => {
-        if (runCheck()) clearInterval(checkInterval);
-    }, interval);
-
-    setTimeout(() => {
-        clearInterval(checkInterval);
-    }, timeout);
-}
-
-export function runWithRestartablePolling(
-    runCheck,
-    {
-        interval = 100,
-        timeout = 10000,
-        resetFlagKeys = [],
-        restartListKeys = [],
-    } = {}
-) {
-    if (typeof runCheck !== 'function') return;
-
-    const startPolling = () => runWithPolling(runCheck, { interval, timeout });
-
-    startPolling();
-
-    restartListKeys.forEach((key) => {
-        const listKey = String(key);
-        const list = (window[listKey] = window[listKey] || []);
-        list.push(startPolling);
-    });
-
-    if (resetFlagKeys.length === 0) return;
-
-    const flagChecker = setInterval(() => {
-        const hasReset = resetFlagKeys.some((key) => window[key]);
-        if (hasReset) {
-            resetFlagKeys.forEach((key) => {
-                if (window[key]) window[key] = false;
-            });
-            startPolling();
+    let checkInterval;
+    let timeoutId;
+    const cancel = () => {
+        if (checkInterval !== undefined) {
+            clearInterval(checkInterval);
+            checkInterval = undefined;
         }
-    }, interval * 2);
-
-    setTimeout(() => {
-        clearInterval(flagChecker);
-    }, timeout * 5);
+        if (timeoutId !== undefined) {
+            clearTimeout(timeoutId);
+            timeoutId = undefined;
+        }
+    };
+    const check = () => {
+        let matched;
+        try {
+            matched = runCheck();
+        } catch (error) {
+            cancel();
+            recordObservation(parentBox, undefined, undefined, error);
+            setResultStatus(parentBox, 'fail', `검증 오류: ${error.message}`);
+            return true;
+        }
+        if (!matched) return false;
+        cancel();
+        setResultStatus(parentBox, 'success');
+        return true;
+    };
+    setResultStatus(parentBox, 'running', '검증 중');
+    if (check()) return cancel;
+    checkInterval = setInterval(check, interval);
+    timeoutId = setTimeout(() => {
+        timeoutId = undefined;
+        cancel();
+        setResultStatus(parentBox, 'fail');
+    }, timeout);
+    return cancel;
 }

@@ -124,6 +124,7 @@
     },
     {
         "id": "14",
+        "runOn": "button",
         "title": "URL 부정 조건부 적용 (!tjexr_ads14)",
         "desc": "/api/exclude-xhr-14 요청은 수정되지 않고, /api/edit-xhr-request-14 요청만 수정됨을 검증",
         "scriptlet": "trusted-json-edit-xhr-request",
@@ -132,7 +133,7 @@
             "propstomatch",
             "url:!/api/exclude-xhr-14"
         ],
-        "target": "<div class='target'><button id='tjexr_14_btn'>요청 실행</button><div class='compare'><div>/api/exclude-xhr-14 결과 (수정 X):<pre class='json-result' id='tjexr_14_skip'></pre></div><div>/api/edit-xhr-request-14 결과 (수정 O):<pre class='json-result' id='tjexr_14_target'></pre></div></div><script>if(!window.tjexr_14_init){window.tjexr_14_init=true;window.tjexr_14=null;(function(){const preTarget=document.getElementById('tjexr_14_target');const preSkip=document.getElementById('tjexr_14_skip');const btn=document.getElementById('tjexr_14_btn');const body={tjexr_ads14:1,tjexr_content14:'keep'};let skipResult=null;const loadSkip=()=>{const xhr=new XMLHttpRequest();xhr.open('POST','/api/exclude-xhr-14');xhr.setRequestHeader('Content-Type','application/json');xhr.onload=function(){try{skipResult=JSON.parse(xhr.responseText);preSkip.textContent=JSON.stringify(skipResult);}catch(e){}};xhr.send(JSON.stringify(body));};const loadTarget=()=>{const xhr=new XMLHttpRequest();xhr.open('POST','/api/edit-xhr-request-14');xhr.setRequestHeader('Content-Type','application/json');xhr.onload=function(){try{const d=JSON.parse(xhr.responseText);preTarget.textContent=JSON.stringify(d);window.tjexr_14=[skipResult,d];}catch(e){}};xhr.send(JSON.stringify(body));};btn.addEventListener('click',loadTarget,{once:true});loadSkip();})();}</script></div>",
+        "target": "<div class='target'><div class='compare'><div>/api/exclude-xhr-14 결과 (수정 X):<pre class='json-result' id='tjexr_14_skip'></pre></div><div>/api/edit-xhr-request-14 결과 (수정 O):<pre class='json-result' id='tjexr_14_target'></pre></div></div><script>if(!window.tjexr_14_init){window.tjexr_14_init=true;window.tjexr_14=null;(function(){const preTarget=document.getElementById('tjexr_14_target');const preSkip=document.getElementById('tjexr_14_skip');const btn=document.getElementById('tjexr_14_btn');const body={tjexr_ads14:1,tjexr_content14:'keep'};let skipResult=null;let targetResult=null;const updatePair=()=>{if(skipResult!==null&&targetResult!==null)window.tjexr_14=[skipResult,targetResult];};const loadSkip=()=>{const xhr=new XMLHttpRequest();xhr.open('POST','/api/exclude-xhr-14');xhr.setRequestHeader('Content-Type','application/json');xhr.onload=function(){try{skipResult=JSON.parse(xhr.responseText);preSkip.textContent=JSON.stringify(skipResult);updatePair();}catch(e){}};xhr.send(JSON.stringify(body));};const loadTarget=()=>{const xhr=new XMLHttpRequest();xhr.open('POST','/api/edit-xhr-request-14');xhr.setRequestHeader('Content-Type','application/json');xhr.onload=function(){try{const d=JSON.parse(xhr.responseText);preTarget.textContent=JSON.stringify(d);targetResult=d;updatePair();}catch(e){}};xhr.send(JSON.stringify(body));};btn.addEventListener('click',loadTarget,{once:true});loadSkip();})();}</script></div>",
         "verification": "jsonEquals:window.tjexr_14:[{\"tjexr_ads14\":1,\"tjexr_content14\":\"keep\"},{\"tjexr_content14\":\"keep\"}]"
     }
 ]

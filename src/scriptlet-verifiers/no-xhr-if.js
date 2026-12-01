@@ -1,3 +1,4 @@
+import { recordObservation } from '../test-results.js';
 import { noXhrIfMockResponses } from '../mocks/handlers.js';
 import { runWithPolling } from './polling.js';
 
@@ -130,16 +131,17 @@ export function verifyNoXhrIf(targetEl, verification, parentBox) {
     const runCheck = () => {
         try {
             const actualValue = eval(target);
+            recordObservation(parentBox, actualValue);
             if (actualValue === null || actualValue === undefined) return false;
 
             if (checkMatch(actualValue)) {
-                parentBox.setAttribute('success', '');
-
                 return true;
             }
-        } catch (e) {}
+        } catch (e) {
+            recordObservation(parentBox, undefined, undefined, e);
+        }
         return false;
     };
 
-    runWithPolling(runCheck);
+    runWithPolling(runCheck, { parentBox });
 }

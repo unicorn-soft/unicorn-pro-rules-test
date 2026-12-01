@@ -26,8 +26,9 @@ test('no-fetch-if는 변경된 다른 문자열을 차단 성공으로 보지 �
         globalThis.qaFetchResponse = body;
         let passed = false;
         verifyNoFetchIf(null, 'textBlocked:globalThis.qaFetchResponse', {
-            setAttribute(name) {
-                if (name === 'success') passed = true;
+            dataset: {},
+            toggleAttribute(name, active) {
+                if (name === 'success') passed = active;
             },
         });
         t.mock.timers.tick(10000);

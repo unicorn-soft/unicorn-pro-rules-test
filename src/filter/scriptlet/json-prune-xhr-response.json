@@ -78,11 +78,12 @@
     },
     {
         "id": "9",
+        "runOn": "button",
         "title": "propsToMatch: ! 접두어 (skip 선요청 + 버튼으로 data9 요청)",
         "desc": "초기에 /api/skip으로 조건 불일치 응답을 보고, 버튼 클릭 시 /api/data9로 광고 제거 여부를 확인",
         "scriptlet": "json-prune-xhr-response",
         "scriptletParams": ["jpxr_ads9", "", "propsToMatch", "url:!/api/skip"],
-        "target": "<div class='target'><div class='compare'><div>/api/skip 결과(광고 유지 예상):</div><div>/api/data9 결과(버튼 클릭):</div></div><script>window.jpxr_9=null;window.jpxr_9_skip=null;window.jpxr_9_pair=null;(function(){const btn=document.getElementById('jpxr_9_btn');const loadSkip=()=>{const xhr=new XMLHttpRequest();xhr.open('GET','/api/skip');xhr.responseType='json';xhr.onload=()=>{if(xhr.readyState===4&&xhr.status===200){try{window.jpxr_9_skip=xhr.response;}catch(e){}}};xhr.send();};const loadData9=()=>{const xhr=new XMLHttpRequest();xhr.open('GET','/api/data9');xhr.responseType='json';xhr.onload=()=>{if(xhr.readyState===4&&xhr.status===200){try{window.jpxr_9=xhr.response;if(window.jpxr_9_skip!==null){window.jpxr_9_pair=[window.jpxr_9_skip,window.jpxr_9];}}catch(e){}}};xhr.send();};if(btn){btn.addEventListener('click',()=>{window.jpxr_9=null;window.jpxr_9_pair=null;window.__jpxr9_resetPolling=true;if(Array.isArray(window.__jpxr9_restartList)){window.__jpxr9_restartList.forEach(fn=>{try{fn();}catch(e){}});}loadData9();},{once:true});}loadSkip();})();</script></div>",
+        "target": "<div class='target'><div class='compare'><div>/api/skip 결과(광고 유지 예상):</div><div>/api/data9 결과(버튼 클릭):</div></div><script>window.jpxr_9=null;window.jpxr_9_skip=null;window.jpxr_9_pair=null;(function(){const btn=document.getElementById('jpxr_9_btn');const updatePair=()=>{if(window.jpxr_9_skip!==null&&window.jpxr_9!==null){window.jpxr_9_pair=[window.jpxr_9_skip,window.jpxr_9];}};const loadSkip=()=>{const xhr=new XMLHttpRequest();xhr.open('GET','/api/skip');xhr.responseType='json';xhr.onload=()=>{if(xhr.readyState===4&&xhr.status===200){try{window.jpxr_9_skip=xhr.response;updatePair();}catch(e){}}};xhr.send();};const loadData9=()=>{const xhr=new XMLHttpRequest();xhr.open('GET','/api/data9');xhr.responseType='json';xhr.onload=()=>{if(xhr.readyState===4&&xhr.status===200){try{window.jpxr_9=xhr.response;updatePair();}catch(e){}}};xhr.send();};if(btn){btn.addEventListener('click',()=>{window.jpxr_9=null;window.jpxr_9_pair=null;loadData9();},{once:true});}loadSkip();})();</script></div>",
         "verification": "jsonEquals:window.jpxr_9_pair:[{\"jpxr_ads9\":99,\"jpxr_content9\":\"skip\",\"jpxr_tracking9\":\"skip\",\"jpfr_ads9\":999,\"jpfr_content9\":\"skip\",\"jpfr_tracking9\":\"skip\"},{\"jpxr_content9\":\"keep\",\"jpxr_tracking9\":\"ok\"}]"
     },
     {
@@ -97,7 +98,7 @@
     {
         "id": "11",
         "title": "XHR 객체를 연속으로 재정의해도 충돌 없이 동작",
-        "desc": "유니콘과 다른 기능이 같은 페이지에서 XHR 객체를 차례로 재정의해도 서로 충돌하지 않고 두 기능이 함께 동작하는지 확인합니다. 테스트 페이지가 XHR 객체를 한 번 더 재정의하므로, 유니콘 Pro에서 표시된 사용자 규칙만 적용하면 됩니다.",
+        "desc": "유니콘과 다른 기능이 같은 페이지에서 XHR 객체를 차례로 재정의해도 서로 충돌하지 않고 두 기능이 함께 동작하는지 확인합니다.<br>테스트 페이지가 XHR 객체를 한 번 더 재정의하므로, 유니콘 Pro에서 표시된 사용자 규칙만 적용하면 됩니다.",
         "scriptlet": "json-prune-xhr-response",
         "scriptletParams": [
             "jpxr_redefine_ads11",

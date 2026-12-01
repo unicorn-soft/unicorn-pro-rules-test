@@ -1,3 +1,4 @@
+import { recordObservation } from '../test-results.js';
 import { runWithPolling } from './polling.js';
 
 export function verifyGlobalValue(targetEl, verification, parentBox) {
@@ -6,6 +7,7 @@ export function verifyGlobalValue(targetEl, verification, parentBox) {
     const runCheck = () => {
         try {
             const actualValue = eval(target);
+            recordObservation(parentBox, actualValue);
             let isMatch = false;
 
             switch (type) {
@@ -24,6 +26,7 @@ export function verifyGlobalValue(targetEl, verification, parentBox) {
                 case 'functionCall':
                     if (typeof actualValue === 'function') {
                         const result = actualValue();
+                        recordObservation(parentBox, result);
                         let expectedResult = expected;
                         if (expected === 'undefined')
                             expectedResult = undefined;
@@ -51,12 +54,13 @@ export function verifyGlobalValue(targetEl, verification, parentBox) {
             }
 
             if (isMatch) {
-                parentBox.setAttribute('success', '');
                 return true;
             }
-        } catch (e) {}
+        } catch (e) {
+            recordObservation(parentBox, undefined, undefined, e);
+        }
         return false;
     };
 
-    runWithPolling(runCheck);
+    runWithPolling(runCheck, { parentBox });
 }

@@ -1,8 +1,8 @@
-import { runWithRestartablePolling } from './polling.js';
+import { recordObservation } from '../test-results.js';
+import { runWithPolling } from './polling.js';
 import { createOnceLogger } from './logger.js';
 
 export function verifyTrustedReplaceBase(
-    targetEl,
     verification,
     parentBox,
     { logLabel = 'trusted-replace' } = {}
@@ -16,6 +16,7 @@ export function verifyTrustedReplaceBase(
     const runCheck = () => {
         try {
             const actualValue = eval(target);
+            recordObservation(parentBox, actualValue);
             if (actualValue === null || actualValue === undefined) return false;
 
             logger.logInitial(actualValue);
@@ -33,17 +34,15 @@ export function verifyTrustedReplaceBase(
 
             if (isMatch) {
                 logger.logSuccess(actualValue);
-                parentBox.setAttribute('success', '');
                 return true;
             }
-            parentBox.removeAttribute('success');
-        } catch (e) {}
-        parentBox.removeAttribute('success');
+        } catch (e) {
+            recordObservation(parentBox, undefined, undefined, e);
+        }
         return false;
     };
 
-    runWithRestartablePolling(runCheck, {
-        resetFlagKeys: ['__trfr_resetPolling'],
-        restartListKeys: ['__trfr_restartList'],
+    runWithPolling(runCheck, {
+        parentBox,
     });
 }

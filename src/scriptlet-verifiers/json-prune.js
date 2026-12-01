@@ -1,4 +1,5 @@
-import { runWithRestartablePolling } from './polling.js';
+import { recordObservation } from '../test-results.js';
+import { runWithPolling } from './polling.js';
 import { createOnceLogger } from './logger.js';
 
 export function verifyJsonPrune(targetEl, verification, parentBox) {
@@ -11,6 +12,7 @@ export function verifyJsonPrune(targetEl, verification, parentBox) {
     const runCheck = () => {
         try {
             const actualValue = eval(target);
+            recordObservation(parentBox, actualValue);
             if (actualValue === null || actualValue === undefined) {
                 return false;
             }
@@ -23,18 +25,17 @@ export function verifyJsonPrune(targetEl, verification, parentBox) {
 
             if (isMatch) {
                 logger.logSuccess(actualValue);
-                parentBox.setAttribute('success', '');
-
                 return true;
             }
-        } catch (e) {}
+        } catch (e) {
+            recordObservation(parentBox, undefined, undefined, e);
+        }
         return false;
     };
 
-    runWithRestartablePolling(runCheck, {
+    runWithPolling(runCheck, {
+        parentBox,
         interval: 100,
         timeout: 10000,
-        resetFlagKeys: ['__jpxr9_resetPolling', '__jpfr9_resetPolling'],
-        restartListKeys: ['__jpxr9_restartList', '__jpfr9_restartList'],
     });
 }

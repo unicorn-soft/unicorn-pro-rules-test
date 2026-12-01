@@ -44,7 +44,7 @@ export function verifyTrustedReplaceNodeText(
         }
     }
 
-    return verifyTrustedReplaceBase(targetEl, verification, parentBox, {
+    return verifyTrustedReplaceBase(verification, parentBox, {
         logLabel: 'trusted-replace-node-text',
     });
 }

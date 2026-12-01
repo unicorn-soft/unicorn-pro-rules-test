@@ -1,6 +1,7 @@
 [
     {
         "id": "1",
+        "beforeValue": "original-response-fetch-block1",
         "title": "기본 URL 매칭 차단 (빈 응답)",
         "desc": "특정 URL(/api/fetch-block1)에 대한 Fetch 요청을 차단하고 빈 응답 반환",
         "scriptlet": "no-fetch-if",
@@ -46,6 +47,7 @@
     },
     {
         "id": "6",
+        "beforeValue": ["original-response-fetch-block6-request", "original-response-fetch-allow6-request"],
         "title": "Request 인스턴스 URL 매칭 차단 (빈 응답)",
         "desc": "fetch() 첫 번째 인자를 Request 객체로 전달해도 url:/api/fetch-block6-request 조건이 매칭되면 차단 후 빈 응답 반환 (다른 URL은 허용)",
         "scriptlet": "no-fetch-if",
@@ -55,6 +57,7 @@
     },
     {
         "id": "7",
+        "beforeValue": ["original-response-fetch-block7-request", "original-response-fetch-block7-request", "original-response-fetch-allow7-request"],
         "title": "Request 인스턴스 Method+URL 매칭 차단 (빈 응답)",
         "desc": "Request 객체로 전달했을 때 method:POST + 특정 URL이 모두 일치해야 차단 (POST만 차단, 다른 POST는 허용)",
         "scriptlet": "no-fetch-if",

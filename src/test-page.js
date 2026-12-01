@@ -5,17 +5,24 @@ import testCase from './index';
 import { createRuleString } from './utils/createRuleString.js';
 import { verifyGlobalValue } from './scriptlet-verifiers/global-value-check.js';
 import { verifyJsonPrune } from './scriptlet-verifiers/json-prune.js';
-import { verifyJsonPruneXhrResponse } from './scriptlet-verifiers/json-prune-xhr-response.js';
-import { verifyJsonPruneFetchResponse } from './scriptlet-verifiers/json-prune-fetch-response.js';
-import { verifyTrustedReplaceFetchResponse } from './scriptlet-verifiers/trusted-replace-fetch-response.js';
+import { verifyTrustedReplaceBase } from './scriptlet-verifiers/trusted-replace.js';
 import { verifyTrustedReplaceNodeText } from './scriptlet-verifiers/trusted-replace-node-text.js';
-import { verifyTrustedReplaceOutboundText } from './scriptlet-verifiers/trusted-replace-outbound-text.js';
 import { verifyNoXhrIf } from './scriptlet-verifiers/no-xhr-if.js';
 import { verifyNoFetchIf } from './scriptlet-verifiers/no-fetch-if.js';
 import { verifyRemoveNodeText } from './scriptlet-verifiers/remove-node-text.js';
-import { verifyTrustedJsonEditFetchRequest } from './scriptlet-verifiers/trusted-json-edit-fetch-request.js';
-import { verifyTrustedJsonEditXhrRequest } from './scriptlet-verifiers/trusted-json-edit-xhr-request.js';
+import { verifyTrustedJsonEditRequest } from './scriptlet-verifiers/trusted-json-edit-request.js';
 import { verifyStorageCookie } from './scriptlet-verifiers/storage-cookie.js';
+import {
+    initializeResults,
+    bindResult,
+    setResultStatus,
+    recordObservation,
+    addExportButton,
+    addResultOverview,
+    getTestResults,
+    recordStartupFailure,
+} from './test-results.js';
+import './style/test-results.css';
 
 const STORAGE_COOKIE_TYPES = new Set([
     'set-cookie',
@@ -64,26 +71,30 @@ async function enableMocking() {
     const currentCase = testCase[type];
     if (Array.isArray(currentCase) === false) return;
     if (params.has('storageProbe')) return;
+    const isScriptlet = currentCase.some((c) => c.scriptlet);
+    if (isScriptlet) {
+        initializeResults(type, currentCase, { executionMode: 'product-rules' });
+        window.getTestResults = getTestResults;
+    }
     const activeRun = getActiveRun(type);
-
     renderRulesCopy(type, currentCase);
-
     const buildPage = () => {
-        currentCase.forEach((c) => {
-            createTestSection(c, type, activeRun);
-        });
+        currentCase.forEach((c) => createTestSection(c, type, activeRun));
     };
-
-    if (STORAGE_COOKIE_TYPES.has(type)) {
-        buildPage();
-    } else if (
+    const failStartup = (error) => {
+        const message = document.createElement('p');
+        message.textContent = `테스트 준비 실패: ${error.message}`;
+        document.body.appendChild(message);
+        if (isScriptlet) recordStartupFailure(error);
+    };
+    if (
+        STORAGE_COOKIE_TYPES.has(type) ||
         type === 'trusted-replace-node-text' ||
         type === 'remove-node-text'
     ) {
         buildPage();
-        enableMocking();
     } else {
-        enableMocking().then(buildPage);
+        enableMocking().then(buildPage).catch(failStartup);
     }
 
     if (navigator && navigator.clipboard) {
@@ -129,8 +140,7 @@ function renderRulesCopy(type, currentCase) {
 
     const desc = document.createElement('p');
     desc.className = 'copy-desc';
-    desc.textContent =
-        '이 페이지에 포함된 모든 테스트 규칙을 확인하고 복사할 수 있습니다.';
+    desc.textContent = '이 카테고리의 규칙을 제품에 적용한 뒤 테스트하세요. 다른 카테고리의 규칙은 제거하세요. 적용 전 값은 테스트 케이스에 정의된 원본 값입니다.';
 
     const buttons = document.createElement('div');
     buttons.className = 'buttons';
@@ -197,6 +207,16 @@ function renderRulesCopy(type, currentCase) {
     section.appendChild(desc);
     section.appendChild(buttons);
     section.appendChild(rulesContainer);
+    if (currentCase.some((c) => c.scriptlet)) {
+        const resultsHeader = document.createElement('section');
+        resultsHeader.className = 'results-header';
+        const heading = document.createElement('h2');
+        heading.textContent = '테스트 결과';
+        resultsHeader.appendChild(heading);
+        addResultOverview(resultsHeader, document.body);
+        addExportButton(resultsHeader);
+        section.appendChild(resultsHeader);
+    }
 
     document.body.insertBefore(section, document.body.firstChild);
 }
@@ -214,6 +234,8 @@ function createTestSection(
         verification,
         showTarget,
         comparison,
+        runOn,
+        observations,
     },
     pageType,
     activeRun
@@ -226,10 +248,9 @@ function createTestSection(
     const h1El = document.createElement('h1');
     h1El.textContent = `${id}. ${title}`;
     divTitle.appendChild(h1El);
-
     if (
-        (pageType === 'json-prune-xhr-response' && String(id) === '9') ||
-        (pageType === 'json-prune-fetch-response' && String(id) === '9')
+        ((pageType === 'json-prune-xhr-response' && String(id) === '9') ||
+            (pageType === 'json-prune-fetch-response' && String(id) === '9'))
     ) {
         const actionBtn = document.createElement('button');
         actionBtn.id =
@@ -246,7 +267,10 @@ function createTestSection(
         actionBtn.style.cursor = 'pointer';
         divTitle.appendChild(actionBtn);
     }
-    if (pageType === 'trusted-json-edit-fetch-request' && String(id) === '14') {
+    if (
+        pageType === 'trusted-json-edit-fetch-request' &&
+        String(id) === '14'
+    ) {
         const actionBtn = document.createElement('button');
         actionBtn.id = 'tjefr_14_btn';
         actionBtn.textContent = '/api/edit-request-14 요청';
@@ -256,7 +280,10 @@ function createTestSection(
         actionBtn.style.cursor = 'pointer';
         divTitle.appendChild(actionBtn);
     }
-    if (pageType === 'trusted-json-edit-xhr-request' && String(id) === '14') {
+    if (
+        pageType === 'trusted-json-edit-xhr-request' &&
+        String(id) === '14'
+    ) {
         const actionBtn = document.createElement('button');
         actionBtn.id = 'tjexr_14_btn';
         actionBtn.textContent = '/api/edit-xhr-request-14 요청';
@@ -344,6 +371,20 @@ function createTestSection(
     document.body.appendChild(section);
 
     if (targetEl && comparisonBoxes) {
+        bindResult(section, [
+            {
+                box: comparisonBoxes.left,
+                name: 'left',
+                label: comparison.leftLabel,
+                verification: comparison.leftVerification,
+            },
+            {
+                box: comparisonBoxes.right,
+                name: 'right',
+                label: comparison.rightLabel,
+                verification: comparison.rightVerification,
+            },
+        ], { titleBar: divTitle });
         observeComparisonResult(
             targetEl,
             comparison.leftVerification,
@@ -355,23 +396,39 @@ function createTestSection(
             comparisonBoxes.right
         );
     } else if (targetEl) {
-        observeTargetDisplay(
-            targetEl,
-            checkStyle,
-            verification,
-            pageType,
-            activeRun
+        const box = targetEl.closest('.target-box');
+        if (scriptlet) bindResult(section, [{ box, verification }], { titleBar: divTitle, observations });
+        const verify = () =>
+            observeTargetDisplay(
+                targetEl,
+                checkStyle,
+                verification,
+                pageType,
+                activeRun
+            );
+        const button = section.querySelector('[data-run-request]') ?? divTitle.querySelector('button');
+        if (runOn === 'button' && button) {
+            setResultStatus(box, 'pending', '요청 실행 버튼을 누르세요');
+            button.addEventListener('click', verify, { once: true });
+        } else {
+            verify();
+        }
+    } else if (scriptlet) {
+        const box = document.createElement('div');
+        box.className = 'box target-box';
+        section.appendChild(box);
+        bindResult(section, [{ box }], { titleBar: divTitle });
+        recordObservation(box, null, pDesc.innerText);
+        setResultStatus(
+            box,
+            'manual',
+            '설명에 따라 실제 값과 속성을 수동으로 확인하세요'
         );
     }
 }
 
 function observeComparisonResult(targetEl, verification, box) {
-    box.dataset.status = 'pending';
     verifyGlobalValue(targetEl, verification, box);
-
-    setTimeout(() => {
-        box.dataset.status = box.hasAttribute('success') ? 'success' : 'fail';
-    }, 10000);
 }
 
 function runStorageKey(type) {
@@ -545,96 +602,34 @@ function observeScriptletResult(
     activeRun
 ) {
     const [verificationType] = verification.split(':');
+    if (STORAGE_COOKIE_TYPES.has(pageType))
+        return verifyStorageCookie(verification, parentBox, { pageType, activeRun });
 
-    if (STORAGE_COOKIE_TYPES.has(pageType)) {
-        return verifyStorageCookie(verification, parentBox, {
-            pageType,
-            activeRun,
-        });
-    }
-
-    if (pageType === 'json-prune-xhr-response') {
-        if (verificationType === 'jsonEquals') {
-            return verifyJsonPruneXhrResponse(
-                targetEl,
-                verification,
-                parentBox
-            );
-        }
-
-        return;
-    }
-
-    if (pageType === 'json-prune-fetch-response') {
-        if (verificationType === 'jsonEquals') {
-            return verifyJsonPruneFetchResponse(
-                targetEl,
-                verification,
-                parentBox
-            );
-        }
-
-        return;
-    }
-
-    if (pageType === 'trusted-replace-fetch-response') {
-        return verifyTrustedReplaceFetchResponse(
-            targetEl,
-            verification,
-            parentBox
-        );
-    }
-
-    if (pageType === 'trusted-replace-node-text') {
-        return verifyTrustedReplaceNodeText(targetEl, verification, parentBox);
-    }
-
-    if (pageType === 'trusted-replace-outbound-text') {
-        return verifyTrustedReplaceOutboundText(
-            targetEl,
-            verification,
-            parentBox
-        );
-    }
-
-    if (pageType === 'no-xhr-if') {
-        return verifyNoXhrIf(targetEl, verification, parentBox);
-    }
-
-    if (pageType === 'no-fetch-if') {
-        return verifyNoFetchIf(targetEl, verification, parentBox);
-    }
-
-    if (pageType === 'remove-node-text') {
-        return verifyRemoveNodeText(targetEl, verification, parentBox);
-    }
-
-    if (pageType === 'trusted-json-edit-fetch-request') {
-        if (verificationType === 'jsonEquals') {
-            return verifyTrustedJsonEditFetchRequest(
-                targetEl,
-                verification,
-                parentBox
-            );
-        }
-        return;
-    }
-
-    if (pageType === 'trusted-json-edit-xhr-request') {
-        if (verificationType === 'jsonEquals') {
-            return verifyTrustedJsonEditXhrRequest(
-                targetEl,
-                verification,
-                parentBox
-            );
-        }
-        return;
-    }
-
-    switch (verificationType) {
-        case 'jsonEquals':
-            return verifyJsonPrune(targetEl, verification, parentBox);
+    switch (pageType) {
+        case 'json-prune-xhr-response':
+        case 'json-prune-fetch-response':
+            if (verificationType === 'jsonEquals')
+                return verifyJsonPrune(targetEl, verification, parentBox);
+            return;
+        case 'trusted-json-edit-fetch-request':
+        case 'trusted-json-edit-xhr-request':
+            if (verificationType === 'jsonEquals')
+                return verifyTrustedJsonEditRequest(verification, parentBox);
+            return;
+        case 'trusted-replace-fetch-response':
+        case 'trusted-replace-outbound-text':
+            return verifyTrustedReplaceBase(verification, parentBox, { logLabel: pageType });
+        case 'trusted-replace-node-text':
+            return verifyTrustedReplaceNodeText(targetEl, verification, parentBox);
+        case 'no-xhr-if':
+            return verifyNoXhrIf(targetEl, verification, parentBox);
+        case 'no-fetch-if':
+            return verifyNoFetchIf(targetEl, verification, parentBox);
+        case 'remove-node-text':
+            return verifyRemoveNodeText(targetEl, verification, parentBox);
         default:
-            return verifyGlobalValue(targetEl, verification, parentBox);
+            return verificationType === 'jsonEquals'
+                ? verifyJsonPrune(targetEl, verification, parentBox)
+                : verifyGlobalValue(targetEl, verification, parentBox);
     }
 }

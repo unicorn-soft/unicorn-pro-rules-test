@@ -1,5 +1,19 @@
+import { recordObservation, setResultStatus } from '../test-results.js';
+
 const POLL_INTERVAL = 100;
 const DEFAULT_TIMEOUT = 10000;
+const observationReaders = new WeakMap();
+
+function refreshObservation(parentBox) {
+    const read = observationReaders.get(parentBox);
+    if (!read) return;
+    try {
+        const { actual, expected } = read();
+        recordObservation(parentBox, actual, expected);
+    } catch (error) {
+        recordObservation(parentBox, undefined, undefined, error);
+    }
+}
 
 function getCookieValue(name) {
     const prefix = `${name}=`;
@@ -10,20 +24,8 @@ function getCookieValue(name) {
 }
 
 function setStatus(parentBox, status, message, { keepVisible = false } = {}) {
-    parentBox.removeAttribute('success');
-    parentBox.dataset.status = status;
-
-    let statusEl = parentBox.querySelector('.verification-status');
-    if (!statusEl) {
-        statusEl = document.createElement('span');
-        statusEl.className = 'verification-status';
-        parentBox.appendChild(statusEl);
-    }
-    statusEl.textContent = message;
-
-    if (status === 'success' && !keepVisible) {
-        parentBox.setAttribute('success', '');
-    }
+    refreshObservation(parentBox);
+    setResultStatus(parentBox, status, message, { keepVisible });
 }
 
 function poll(check, parentBox, { timeout = DEFAULT_TIMEOUT, onTimeout } = {}) {
@@ -31,6 +33,7 @@ function poll(check, parentBox, { timeout = DEFAULT_TIMEOUT, onTimeout } = {}) {
 
     const run = async () => {
         try {
+            refreshObservation(parentBox);
             if (await check()) return;
         } catch (error) {
             setStatus(parentBox, 'fail', `검증 오류: ${error.message}`);
@@ -38,7 +41,7 @@ function poll(check, parentBox, { timeout = DEFAULT_TIMEOUT, onTimeout } = {}) {
         }
 
         if (Date.now() - startedAt >= timeout) {
-            if (onTimeout) onTimeout();
+            if (onTimeout?.() === true) return;
             setStatus(parentBox, 'fail', '제한 시간 안에 조건을 만족하지 못함');
             return;
         }
@@ -73,7 +76,52 @@ async function getCookieWithAttributes(name, value) {
     return { cookie };
 }
 
-function verifyCookieAttribute(parentBox, name, value, attribute, expected) {
+function verifyCookieAttribute(
+    parentBox,
+    name,
+    value,
+    attribute,
+    expected,
+    activeRun
+) {
+    const expectedAttribute =
+        expected === 'default'
+            ? defaultCookiePath(location.pathname)
+            : attribute === 'domain'
+              ? (expected === 'hostname'
+                  ? location.hostname
+                  : expected
+              ).toLowerCase()
+              : attribute === 'expires'
+                ? Number(expected)
+                : expected;
+    const expectedCookie = {
+        value,
+        [attribute]: expectedAttribute,
+        ...(attribute === 'expires'
+            ? { unit: '남은 밀리초', tolerance: 5 * 60 * 1000 }
+            : {}),
+    };
+    let cookie;
+    const readAttribute = () => {
+        if (!cookie) return null;
+        if (attribute === 'expires') return Number(cookie.expires) - Date.now();
+        if (attribute === 'domain' && typeof cookie.domain === 'string')
+            return cookie.domain.replace(/^\./, '').toLowerCase();
+        return cookie[attribute];
+    };
+    observationReaders.set(parentBox, () => ({
+        actual: { value: getCookieValue(name), [attribute]: readAttribute() },
+        expected: expectedCookie,
+    }));
+    if (attribute === 'domain' && !activeRun) {
+        setStatus(
+            parentBox,
+            'pending',
+            '테스트 유형 메뉴에서 이 항목을 다시 선택해 새 검사를 시작하세요'
+        );
+        return;
+    }
     poll(async () => {
         if (getCookieValue(name) !== value) return false;
 
@@ -87,7 +135,7 @@ function verifyCookieAttribute(parentBox, name, value, attribute, expected) {
             return true;
         }
 
-        const cookie = result.cookie;
+        cookie = result.cookie;
         if (!cookie) return false;
         if (!Object.prototype.hasOwnProperty.call(cookie, attribute)) {
             setStatus(
@@ -98,28 +146,25 @@ function verifyCookieAttribute(parentBox, name, value, attribute, expected) {
             return true;
         }
 
-        let isMatch = false;
-        if (attribute === 'path') {
-            const expectedPath =
-                expected === 'default'
-                    ? defaultCookiePath(location.pathname)
-                    : expected;
-            isMatch = cookie.path === expectedPath;
-        } else if (attribute === 'domain') {
-            const expectedDomain =
-                expected === 'hostname' ? location.hostname : expected;
-            const actualDomain = String(cookie.domain || '')
-                .replace(/^\./, '')
-                .toLowerCase();
-            isMatch = actualDomain === expectedDomain.toLowerCase();
-        } else if (attribute === 'expires') {
-            const expectedDuration = Number(expected);
-            const remaining = Number(cookie.expires) - Date.now();
-            isMatch =
-                Number.isFinite(remaining) &&
-                Math.abs(remaining - expectedDuration) <= 5 * 60 * 1000;
+        const actualAttribute = readAttribute();
+        if (
+            attribute === 'domain' &&
+            actualAttribute === null &&
+            /^(?:localhost|(?:\d+\.){3}\d+|\[.+\])$/.test(location.hostname)
+        ) {
+            setStatus(
+                parentBox,
+                'pending',
+                '이 주소에서는 브라우저가 Domain을 구분하지 못합니다. rules-test.localhost 같은 하위 호스트에서 다시 검사하세요.'
+            );
+            return true;
         }
 
+        const isMatch =
+            attribute === 'expires'
+                ? Number.isFinite(actualAttribute) &&
+                  Math.abs(actualAttribute - expectedAttribute) <= 5 * 60 * 1000
+                : actualAttribute === expectedAttribute;
         if (isMatch) {
             setStatus(parentBox, 'success', '쿠키 값과 속성 확인 완료');
             return true;
@@ -127,7 +172,7 @@ function verifyCookieAttribute(parentBox, name, value, attribute, expected) {
 
         setStatus(parentBox, 'fail', `${attribute} 속성이 예상값과 다름`);
         return true;
-    });
+    }, parentBox);
 }
 
 function updateRun(activeRun, values) {
@@ -154,7 +199,7 @@ function verifyReload(
         setStatus(
             parentBox,
             'unsupported',
-            '메인 페이지에서 테스트 페이지로 다시 진입해 검사'
+            '테스트 유형 메뉴에서 이 항목을 다시 선택해 새 검사를 시작하세요'
         );
         return;
     }
@@ -315,7 +360,7 @@ function createProbeButton(parentBox, run) {
 
     button.addEventListener('click', async () => {
         button.disabled = true;
-        setStatus(parentBox, 'pending', '검증 중', { keepVisible: true });
+        setStatus(parentBox, 'running', '검증 중', { keepVisible: true });
 
         try {
             await run();
@@ -348,6 +393,11 @@ function verifyDontOverwriteProbe(parentBox, name, expected, replacement) {
                     : `쿠키 없음 단계의 값이 ${createdValue}로 예상과 다름`,
                 { keepVisible: true }
             );
+            recordObservation(
+                parentBox,
+                { created: createdValue, preserved: null },
+                { created: replacement, preserved: expected }
+            );
             return;
         }
 
@@ -362,6 +412,11 @@ function verifyDontOverwriteProbe(parentBox, name, expected, replacement) {
                 `기존 값이 ${preservedValue ?? '없음'}으로 변경됨`,
                 { keepVisible: true }
             );
+            recordObservation(
+                parentBox,
+                { created: createdValue, preserved: preservedValue },
+                { created: replacement, preserved: expected }
+            );
             return;
         }
 
@@ -371,11 +426,22 @@ function verifyDontOverwriteProbe(parentBox, name, expected, replacement) {
             `규칙 실행 확인 및 ${name}=${expected} 유지`,
             { keepVisible: true }
         );
+        recordObservation(
+            parentBox,
+            { created: createdValue, preserved: preservedValue },
+            { created: replacement, preserved: expected }
+        );
     });
 }
 
 function verifyRemovedStorageProbe(parentBox, namesValue) {
     const names = namesValue.split(',').filter(Boolean);
+    observationReaders.set(parentBox, () => ({
+        actual: Object.fromEntries(
+            names.map((name) => [name, localStorage.getItem(name)])
+        ),
+        expected: Object.fromEntries(names.map((name) => [name, null])),
+    }));
 
     createProbeButton(parentBox, async () => {
         names.forEach((name) => localStorage.setItem(name, 'seed'));
@@ -407,6 +473,15 @@ export function verifyStorageCookie(
     { pageType, activeRun } = {}
 ) {
     const [type, name, expected, option, optionValue] = verification.split(':');
+    const readValue = type.toLowerCase().includes('storage')
+        ? (key) => localStorage.getItem(key)
+        : getCookieValue;
+    observationReaders.set(parentBox, () => ({
+        actual: readValue(name),
+        expected: option && type !== 'cookieValue' && type !== 'storageValue'
+            ? { value: expected, option, optionValue: optionValue ?? null }
+            : expected,
+    }));
 
     if (pageType === 'trusted-set-cookie' && !window.isSecureContext) {
         setStatus(
@@ -417,16 +492,44 @@ export function verifyStorageCookie(
         return;
     }
 
-    setStatus(parentBox, 'pending', '검증 중');
+    setStatus(parentBox, 'running', '검증 중');
 
     switch (type) {
         case 'cookieValue':
-            poll(() => {
-                if (getCookieValue(name) !== expected) return false;
-                setStatus(parentBox, 'success', '쿠키 값 확인 완료');
-                return true;
-            }, parentBox);
+        case 'storageValue': {
+            // 선택 인자는 규칙의 적용을 확인할 대조 항목을 지정한다.
+            const controlReady = () =>
+                !option || readValue(option) === optionValue;
+            const controlPending =
+                '1번과 이 케이스의 규칙을 적용한 뒤 테스트 유형에서 다시 선택하세요';
+            if (option && !activeRun) {
+                setStatus(parentBox, 'pending', controlPending);
+                break;
+            }
+            poll(
+                () => {
+                    if (!controlReady() || readValue(name) !== expected)
+                        return false;
+                    setStatus(
+                        parentBox,
+                        'success',
+                        type === 'cookieValue'
+                            ? '쿠키 값 확인 완료'
+                            : 'localStorage 값 확인 완료'
+                    );
+                    return true;
+                },
+                parentBox,
+                {
+                    onTimeout: () => {
+                        if (controlReady()) return false;
+                        setStatus(parentBox, 'pending', controlPending);
+                        return true;
+                    },
+                }
+            );
             break;
+        }
 
         case 'secureCookie':
             poll(() => {
@@ -442,16 +545,9 @@ export function verifyStorageCookie(
                 name,
                 expected,
                 option,
-                optionValue
+                optionValue,
+                activeRun
             );
-            break;
-
-        case 'storageValue':
-            poll(() => {
-                if (localStorage.getItem(name) !== expected) return false;
-                setStatus(parentBox, 'success', 'localStorage 값 확인 완료');
-                return true;
-            }, parentBox);
             break;
 
         case 'storageTimeValue':

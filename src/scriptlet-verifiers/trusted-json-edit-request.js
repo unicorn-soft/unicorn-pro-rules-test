@@ -1,7 +1,7 @@
-import { runWithRestartablePolling } from './polling.js';
+import { recordObservation } from '../test-results.js';
+import { runWithPolling } from './polling.js';
 
-export function verifyTrustedJsonEditFetchRequest(
-    targetEl,
+export function verifyTrustedJsonEditRequest(
     verification,
     parentBox
 ) {
@@ -43,24 +43,21 @@ export function verifyTrustedJsonEditFetchRequest(
     const check = () => {
         try {
             const actualValue = eval(target);
+            recordObservation(parentBox, actualValue);
             if (actualValue === null || actualValue === undefined) return false;
 
             if (type === 'jsonEquals') {
                 if (!deepEqual(actualValue, expected)) return false;
-                parentBox.setAttribute('success', '');
-
                 return true;
             }
-        } catch (_) {
-            parentBox.removeAttribute('success');
+        } catch (error) {
+            recordObservation(parentBox, undefined, undefined, error);
             return false;
         }
-        parentBox.removeAttribute('success');
         return false;
     };
 
-    runWithRestartablePolling(check, {
-        resetFlagKeys: ['__tjefr_resetPolling'],
-        restartListKeys: ['__tjefr_restartList'],
+    runWithPolling(check, {
+        parentBox,
     });
 }

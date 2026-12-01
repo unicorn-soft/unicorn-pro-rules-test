@@ -28,6 +28,10 @@
     },
     {
         "id": "4",
+        "knownException": {
+            "platforms": ["Windows"],
+            "reason": "Windows의 nofab.js 대체 응답 검증은 기존 QA 공지의 예외 항목입니다. 실제 성공·실패 판정은 그대로 기록합니다."
+        },
         "title": "Surrogate 옵션 (대체 URL에서 데이터 가져오기)",
         "desc": "차단된 요청을 surrogate 리소스(nofab.js)로 대체하여 원래 서버 응답과 다른 내용 반환",
         "scriptlet": "no-xhr-if",

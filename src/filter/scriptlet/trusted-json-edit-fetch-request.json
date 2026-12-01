@@ -124,6 +124,7 @@
     },
     {
         "id": "14",
+        "runOn": "button",
         "title": "URL 부정 조건부 적용 (!tjefr_ads14)",
         "desc": "/api/exclude-14 요청은 수정되지 않고, /api/edit-request-14 요청만 수정됨을 검증",
         "scriptlet": "trusted-json-edit-fetch-request",
@@ -132,7 +133,7 @@
             "propstomatch",
             "url:!/api/exclude-14"
         ],
-        "target": "<div class=\"target\"><button id=\"tjefr_14_btn\">요청 실행</button><div class=\"compare\"><div>/api/exclude-14 결과 (수정 X):<pre class=\"json-result\" id=\"tjefr_14_skip\"></pre></div><div>/api/edit-request-14 결과 (수정 O):<pre class=\"json-result\" id=\"tjefr_14_target\"></pre></div></div><script>if(!window.tjefr_14_init){window.tjefr_14_init=true;window.tjefr_14=null;(function(){const preTarget=document.getElementById('tjefr_14_target');const preSkip=document.getElementById('tjefr_14_skip');const btn=document.getElementById('tjefr_14_btn');const body={tjefr_ads14:1,tjefr_content14:'keep'};let skipResult=null;const loadSkip=()=>{fetch('/api/exclude-14',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(r=>r.json()).then(d=>{skipResult=d;preSkip.textContent=JSON.stringify(d);}).catch(()=>{});};const loadTarget=()=>{fetch('/api/edit-request-14',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(r=>r.json()).then(d=>{preTarget.textContent=JSON.stringify(d);window.tjefr_14=[skipResult,d];}).catch(()=>{});};btn.addEventListener('click',loadTarget,{once:true});loadSkip();})();}</script></div>",
+        "target": "<div class=\"target\"><div class=\"compare\"><div>/api/exclude-14 결과 (수정 X):<pre class=\"json-result\" id=\"tjefr_14_skip\"></pre></div><div>/api/edit-request-14 결과 (수정 O):<pre class=\"json-result\" id=\"tjefr_14_target\"></pre></div></div><script>if(!window.tjefr_14_init){window.tjefr_14_init=true;window.tjefr_14=null;(function(){const preTarget=document.getElementById('tjefr_14_target');const preSkip=document.getElementById('tjefr_14_skip');const btn=document.getElementById('tjefr_14_btn');const body={tjefr_ads14:1,tjefr_content14:'keep'};let skipResult=null;let targetResult=null;const updatePair=()=>{if(skipResult!==null&&targetResult!==null)window.tjefr_14=[skipResult,targetResult];};const loadSkip=()=>{fetch('/api/exclude-14',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(r=>r.json()).then(d=>{skipResult=d;preSkip.textContent=JSON.stringify(d);updatePair();}).catch(()=>{});};const loadTarget=()=>{fetch('/api/edit-request-14',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(r=>r.json()).then(d=>{preTarget.textContent=JSON.stringify(d);targetResult=d;updatePair();}).catch(()=>{});};btn.addEventListener('click',loadTarget,{once:true});loadSkip();})();}</script></div>",
         "verification": "jsonEquals:window.tjefr_14:[{\"tjefr_ads14\":1,\"tjefr_content14\":\"keep\"},{\"tjefr_content14\":\"keep\"}]"
     }
 ]
