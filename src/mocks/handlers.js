@@ -336,6 +336,7 @@ const echoPaths = [
     '/api/edit-xhr-request-12',
     '/api/edit-xhr-request-13',
     '/api/edit-xhr-request-14',
+    '/api/edit-xhr-request-wildcard-order',
 
     '/api/echo',
     '/api/exclude-14',

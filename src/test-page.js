@@ -278,11 +278,11 @@ function createTestSection(
     }
     if (
         pageType === 'trusted-json-edit-xhr-request' &&
-        String(id) === '14'
+        ['14', '15'].includes(String(id))
     ) {
         const actionBtn = document.createElement('button');
-        actionBtn.id = 'tjexr_14_btn';
-        actionBtn.textContent = '/api/edit-xhr-request-14 요청';
+        actionBtn.id = `tjexr_${id}_btn`;
+        actionBtn.textContent = String(id) === '14' ? '/api/edit-xhr-request-14 요청' : '요청 실행';
         actionBtn.style.marginLeft = 'auto';
         actionBtn.style.fontSize = '12px';
         actionBtn.style.padding = '4px 8px';

@@ -135,5 +135,38 @@
         ],
         "target": "<div class='target'><div class='compare'><div>/api/exclude-xhr-14 결과 (수정 X):<pre class='json-result' id='tjexr_14_skip'></pre></div><div>/api/edit-xhr-request-14 결과 (수정 O):<pre class='json-result' id='tjexr_14_target'></pre></div></div><script>if(!window.tjexr_14_init){window.tjexr_14_init=true;window.tjexr_14=null;(function(){const preTarget=document.getElementById('tjexr_14_target');const preSkip=document.getElementById('tjexr_14_skip');const btn=document.getElementById('tjexr_14_btn');const body={tjexr_ads14:1,tjexr_content14:'keep'};let skipResult=null;let targetResult=null;const updatePair=()=>{if(skipResult!==null&&targetResult!==null)window.tjexr_14=[skipResult,targetResult];};const loadSkip=()=>{const xhr=new XMLHttpRequest();xhr.open('POST','/api/exclude-xhr-14');xhr.setRequestHeader('Content-Type','application/json');xhr.onload=function(){try{skipResult=JSON.parse(xhr.responseText);preSkip.textContent=JSON.stringify(skipResult);updatePair();}catch(e){}};xhr.send(JSON.stringify(body));};const loadTarget=()=>{const xhr=new XMLHttpRequest();xhr.open('POST','/api/edit-xhr-request-14');xhr.setRequestHeader('Content-Type','application/json');xhr.onload=function(){try{const d=JSON.parse(xhr.responseText);preTarget.textContent=JSON.stringify(d);targetResult=d;updatePair();}catch(e){}};xhr.send(JSON.stringify(body));};btn.addEventListener('click',loadTarget,{once:true});loadSkip();})();}</script></div>",
         "verification": "jsonEquals:window.tjexr_14:[{\"tjexr_ads14\":1,\"tjexr_content14\":\"keep\"},{\"tjexr_content14\":\"keep\"}]"
+    },
+    {
+        "id": "15",
+        "runOn": "button",
+        "title": "하위 값 순서에 따른 배열 항목 삭제",
+        "desc": "첫째 또는 둘째 하위 값의 kind가 ad이면 해당 배열 항목만 삭제되고, 모두 불일치하면 요청 본문 전체가 유지되는지 확인합니다.",
+        "scriptlet": "trusted-json-edit-xhr-request",
+        "scriptletParams": [
+            "$.items[?@.*.kind==\"ad\"]",
+            "propsToMatch",
+            "url:/api/edit-xhr-request-wildcard-order"
+        ],
+        "target": "<div class='target'><script>\nwindow.tjexr_15 = null;\ndocument.getElementById('tjexr_15_btn').addEventListener('click', () => {\n    const post = (first, second) => new Promise((resolve) => {\n        const body = {\n            batch: 'sample',\n            items: [\n                { id: 'candidate', first: { kind: first }, second: { kind: second } },\n                { id: 'keep', first: { kind: 'content', text: 'keep' } },\n            ],\n        };\n        const xhr = new XMLHttpRequest();\n        xhr.open('POST', '/api/edit-xhr-request-wildcard-order');\n        xhr.setRequestHeader('Content-Type', 'application/json');\n        xhr.responseType = 'json';\n        xhr.onload = () => resolve(xhr.status === 200 ? xhr.response : null);\n        xhr.onerror = () => resolve(null);\n        xhr.send(JSON.stringify(body, null, 2));\n    });\n    Promise.all([post('ad', 'content'), post('content', 'ad'), post('content', 'content')])\n        .then(([firstMatch, secondMatch, noMatch]) => {\n            window.tjexr_15 = { firstMatch, secondMatch, noMatch };\n        });\n}, { once: true });\n</script></div>",
+        "beforeValue": {
+            "firstMatch": {"batch":"sample","items":[{"id":"candidate","first":{"kind":"ad"},"second":{"kind":"content"}},{"id":"keep","first":{"kind":"content","text":"keep"}}]},
+            "secondMatch": {"batch":"sample","items":[{"id":"candidate","first":{"kind":"content"},"second":{"kind":"ad"}},{"id":"keep","first":{"kind":"content","text":"keep"}}]},
+            "noMatch": {"batch":"sample","items":[{"id":"candidate","first":{"kind":"content"},"second":{"kind":"content"}},{"id":"keep","first":{"kind":"content","text":"keep"}}]}
+        },
+        "observations": [
+            {
+                "key": "firstMatch",
+                "label": "첫째 하위 값 일치"
+            },
+            {
+                "key": "secondMatch",
+                "label": "둘째 하위 값 일치"
+            },
+            {
+                "key": "noMatch",
+                "label": "모두 불일치"
+            }
+        ],
+        "verification": "jsonEquals:window.tjexr_15:{\"firstMatch\":{\"batch\":\"sample\",\"items\":[{\"id\":\"keep\",\"first\":{\"kind\":\"content\",\"text\":\"keep\"}}]},\"secondMatch\":{\"batch\":\"sample\",\"items\":[{\"id\":\"keep\",\"first\":{\"kind\":\"content\",\"text\":\"keep\"}}]},\"noMatch\":{\"batch\":\"sample\",\"items\":[{\"id\":\"candidate\",\"first\":{\"kind\":\"content\"},\"second\":{\"kind\":\"content\"}},{\"id\":\"keep\",\"first\":{\"kind\":\"content\",\"text\":\"keep\"}}]}}"
     }
 ]
