@@ -362,6 +362,11 @@ export const handlers = [
     ...xhrHandlers,
     ...fetchHandlers,
     ...replaceFetchHandlers,
+    http.all('/api/replace-method8', ({ request }) =>
+        HttpResponse.text('Sample advertisement content', {
+            headers: { 'X-QA-Request-Method': request.method },
+        })
+    ),
     ...noXhrIfHandlers,
     ...noFetchIfHandlers,
     ...echoHandlers,
