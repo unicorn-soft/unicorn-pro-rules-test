@@ -111,5 +111,16 @@
         ],
         "target": "<div class='target'><script>window.trpot_10 = null;(function(){window.trpot_10=btoa('ads:true');}())</script></div>",
         "verification": "textEquals:window.trpot_10:YWRzOmZhbHNl"
+    },
+    {
+        "id": "9",
+        "title": "JSON.stringify의 undefined 반환 유지",
+        "desc": "JSON.stringify(undefined)가 예외 없이 원시값 undefined를 반환하는지 확인합니다.",
+        "scriptlet": "trusted-replace-outbound-text",
+        "scriptletParams": ["JSON.stringify", "TRPOT9_BEFORE", "TRPOT9_AFTER"],
+        "beforeValue": "정상 반환 · undefined",
+        "observations": [{ "label": "JSON.stringify(undefined) 호출 결과" }],
+        "target": "<div class='target'><script>(function(){try{const result=JSON.stringify(undefined);window.trpot_9=result===undefined?'정상 반환 · undefined':'다른 값 반환 · '+(result===null?'null':typeof result);}catch(error){window.trpot_9='예외 발생 · '+(error?.name??'Error');}}())</script></div>",
+        "verification": "textEquals:window.trpot_9:정상 반환 · undefined"
     }
 ]
