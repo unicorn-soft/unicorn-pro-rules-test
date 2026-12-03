@@ -104,5 +104,19 @@
         ],
         "target": "<div class='target'><script>window.jpfr_10=null;Promise.all([fetch('/api/fetch-data10').then(r=>r.json()).catch(()=>null),fetch('/api/fetch-data10x').then(r=>r.json()).catch(()=>null)]).then(([a,b])=>{if(a===null||b===null)return;window.jpfr_10=[a,b];}).catch(()=>{});</script></div>",
         "verification": "jsonEquals:window.jpfr_10:[{\"jpfr_content10\":\"keep\",\"jpfr_tracking10\":\"ok\"},{\"jpfr_ads10\":1,\"jpfr_content10\":\"keep\",\"jpfr_tracking10\":\"ok\"}]"
+    },
+    {
+        "id": "11",
+        "title": "URL 객체 요청의 URL 매칭",
+        "desc": "같은 JSON을 반환하는 두 경로를 URL 객체로 요청합니다. 첫 응답은 jpfr_ads11과 jpfr_tracking11만 제거하고, 두 번째 응답은 원본을 유지합니다.",
+        "scriptlet": "json-prune-fetch-response",
+        "scriptletParams": [
+            "jpfr_ads11 jpfr_tracking11",
+            "",
+            "propsToMatch",
+            "url:/api/fetch-data11"
+        ],
+        "target": "<div class='target'><script>window.jpfr_11 = null; Promise.all(['/api/fetch-data11', '/api/control-fetch-data11'].map(path => fetch(new URL(path, window.location.origin)).then(res => res.json()))).then(results => { window.jpfr_11 = results; }).catch(() => {});</script></div>",
+        "verification": "jsonEquals:window.jpfr_11:[{\"jpfr_content11\":\"test\"},{\"jpfr_ads11\":123,\"jpfr_content11\":\"test\",\"jpfr_tracking11\":\"seoul\"}]"
     }
 ]

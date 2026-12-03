@@ -93,6 +93,12 @@ const xhrHandlers = Object.keys(xhrMockResponses)
     .flat()
     .concat(http.get('/api/skip', () => HttpResponse.json(skipMockResponse)));
 
+const fetchData11 = {
+    jpfr_ads11: 123,
+    jpfr_content11: 'test',
+    jpfr_tracking11: 'seoul',
+};
+
 const fetchMockResponses = {
     '/api/fetch-data1': {
         jpfr_ads1: 1,
@@ -190,6 +196,8 @@ const fetchMockResponses = {
         jpfr_content10: 'keep',
         jpfr_tracking10: 'ok',
     },
+    '/api/fetch-data11': fetchData11,
+    '/api/control-fetch-data11': fetchData11,
     '/api/fetch-put-data': 'original-response-fetch-put',
 };
 
