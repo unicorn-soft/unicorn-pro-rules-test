@@ -227,6 +227,7 @@ const replaceFetchMockResponses = {
     '/api/replace-data7': '{"role":"user"}',
     '/api/replace-control7': '{"role":"user"}',
     '/api/replace-skip': 'Skip request with ads inside',
+    '/api/replace-final7': 'original',
 };
 
 const replaceFetchHandlers = Object.keys(replaceFetchMockResponses)
@@ -246,7 +247,15 @@ const replaceFetchHandlers = Object.keys(replaceFetchMockResponses)
             return HttpResponse.text(replaceFetchMockResponses[path]);
         });
     })
-    .flat();
+    .flat()
+    .concat(
+        http.get('/api/replace-redirect7', () =>
+            new HttpResponse(null, {
+                status: 302,
+                headers: { Location: '/api/replace-final7' },
+            })
+        )
+    );
 
 export const noXhrIfMockResponses = {
     '/api/block1': 'original-response-block1',

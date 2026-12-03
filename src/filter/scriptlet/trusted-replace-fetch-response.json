@@ -60,5 +60,16 @@
         ],
         "target": "<div class='target'><script>window.trfr_6=null;Promise.all([fetch('/api/replace-data6').then(r=>r.text()).catch(()=>null),fetch('/api/replace-control6').then(r=>r.text()).catch(()=>null)]).then(([a,b])=>{if(a===null||b===null)return;window.trfr_6=a+'||'+b;}).catch(()=>{});</script></div>",
         "verification": "textEquals:window.trfr_6:{\"role\":\"user\",\"tier\":\"premium\"}||{\"role\":\"user\"}"
+    },
+    {
+        "id": "7",
+        "runOn": "button",
+        "title": "리다이렉트 응답 복제",
+        "desc": "리다이렉트 뒤 원본 응답과 복제본에서 최종 URL, 응답 유형(type), 리다이렉트 여부(redirected), 치환 본문을 차례로 확인합니다.",
+        "beforeValue": "/api/replace-final7|basic|true|original||/api/replace-final7|basic|true|original",
+        "scriptlet": "trusted-replace-fetch-response",
+        "scriptletParams": ["original", "replaced", "url:/api/replace-redirect7"],
+        "target": "<div class='target'><script>\nwindow.trfr_7 = null;\ndocument.getElementById('trfr_7_btn').addEventListener('click', async (event) => {\n    event.currentTarget.disabled = true;\n    const finalUrl = new URL('/api/replace-final7', location.origin);\n    const describe = async (response) => {\n        const url = response.url === finalUrl.href ? finalUrl.pathname : JSON.stringify(response.url);\n        return [url, response.type, JSON.stringify(response.redirected), await response.text()].join('|');\n    };\n    try {\n        const response = await fetch('/api/replace-redirect7');\n        const clone = response.clone();\n        const results = await Promise.all([describe(response), describe(clone)]);\n        window.trfr_7 = results.join('||');\n    } catch (error) {\n        window.trfr_7 = error.message;\n    }\n}, { once: true });\n</script></div>",
+        "verification": "textEquals:window.trfr_7:/api/replace-final7|basic|true|replaced||/api/replace-final7|basic|true|replaced"
     }
 ]

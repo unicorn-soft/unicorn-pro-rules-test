@@ -289,6 +289,13 @@ function createTestSection(
         actionBtn.style.cursor = 'pointer';
         divTitle.appendChild(actionBtn);
     }
+    if (pageType === 'trusted-replace-fetch-response' && String(id) === '7') {
+        const actionBtn = document.createElement('button');
+        actionBtn.type = 'button';
+        actionBtn.id = 'trfr_7_btn';
+        actionBtn.textContent = '요청 실행';
+        divTitle.appendChild(actionBtn);
+    }
     section.appendChild(divTitle);
 
     const pDesc = document.createElement('p');
