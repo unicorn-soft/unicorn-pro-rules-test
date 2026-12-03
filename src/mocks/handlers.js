@@ -266,6 +266,7 @@ export const noXhrIfMockResponses = {
     '/api/block-rand': 'original-response-rand',
     '/api/block-method-rand': 'original-response-method-rand',
     '/api/redefine-nxif-constructor': 'original-response-redefine-nxif-constructor',
+    '/api/abort-pending-xhr': 'original-response-abort-pending-xhr',
 };
 
 const noXhrIfHandlers = Object.keys(noXhrIfMockResponses).map((path) => {

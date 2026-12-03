@@ -289,6 +289,16 @@ function createTestSection(
         actionBtn.style.cursor = 'pointer';
         divTitle.appendChild(actionBtn);
     }
+    if (pageType === 'no-xhr-if' && String(id) === '14') {
+        const actionBtn = document.createElement('button');
+        actionBtn.type = 'button';
+        actionBtn.id = 'nxif_14_btn';
+        actionBtn.textContent = '요청 실행';
+        actionBtn.style.fontSize = '12px';
+        actionBtn.style.padding = '4px 8px';
+        actionBtn.style.cursor = 'pointer';
+        divTitle.appendChild(actionBtn);
+    }
     section.appendChild(divTitle);
 
     const pDesc = document.createElement('p');
