@@ -52,5 +52,22 @@
         "scriptletParams": ["ads6.[-].banner6 ads6.*.popup6"],
         "target": "<div class='target'><script>window.jpp_6 = '{\"ads6\": [{\"id6\": 1, \"banner6\": \"top\", \"popup6\": \"modal\"}, {\"id6\": 2, \"video6\": \"play\", \"popup6\": \"overlay\"}, {\"id6\": 3, \"banner6\": \"bottom\", \"popup6\": \"toast\"}]}'; window.jpp_parsed_6 = null; setTimeout(() => { try { window.jpp_parsed_6 = JSON.parse(window.jpp_6); } catch(e) {} }, 100);</script></div>",
         "verification": "jsonEquals:window.jpp_parsed_6:{\"ads6\":[{\"id6\":2,\"video6\":\"play\"}]}"
+    },
+    {
+        "id": "7",
+        "title": "hasOwnProperty 데이터가 있는 JSON의 조건부 속성 제거",
+        "desc": "match7 속성이 있으면 item7.ads7만 제거합니다. 두 입력의 hasOwnProperty 값(false)과 content7 값은 유지하고, 조건이 없는 입력은 전체를 그대로 유지합니다.",
+        "scriptlet": "json-prune",
+        "scriptletParams": ["item7.ads7", "match7"],
+        "beforeValue": {
+            "matched": { "match7": true, "item7": { "hasOwnProperty": false, "ads7": 1, "content7": "keep" } },
+            "unmatched": { "item7": { "hasOwnProperty": false, "ads7": 1, "content7": "keep" } }
+        },
+        "observations": [
+            { "label": "조건을 충족한 입력", "key": "matched" },
+            { "label": "조건을 충족하지 않은 입력", "key": "unmatched" }
+        ],
+        "target": "<div class='target'><script>window.jpp_parsed_7 = { matched: null, unmatched: null }; try { window.jpp_parsed_7.matched = JSON.parse('{\"match7\":true,\"item7\":{\"hasOwnProperty\":false,\"ads7\":1,\"content7\":\"keep\"}}'); } catch (e) {} try { window.jpp_parsed_7.unmatched = JSON.parse('{\"item7\":{\"hasOwnProperty\":false,\"ads7\":1,\"content7\":\"keep\"}}'); } catch (e) {}</script></div>",
+        "verification": "jsonEquals:window.jpp_parsed_7:{\"matched\":{\"match7\":true,\"item7\":{\"hasOwnProperty\":false,\"content7\":\"keep\"}},\"unmatched\":{\"item7\":{\"hasOwnProperty\":false,\"ads7\":1,\"content7\":\"keep\"}}}"
     }
 ]
