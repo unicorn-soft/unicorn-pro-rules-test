@@ -60,5 +60,27 @@
         ],
         "target": "<div class='target'><script>window.trfr_6=null;Promise.all([fetch('/api/replace-data6').then(r=>r.text()).catch(()=>null),fetch('/api/replace-control6').then(r=>r.text()).catch(()=>null)]).then(([a,b])=>{if(a===null||b===null)return;window.trfr_6=a+'||'+b;}).catch(()=>{});</script></div>",
         "verification": "textEquals:window.trfr_6:{\"role\":\"user\",\"tier\":\"premium\"}||{\"role\":\"user\"}"
+    },
+    {
+        "id": "9",
+        "runOn": "button",
+        "title": "전체 URL 옵션 조건부 치환",
+        "desc": "같은 모의 호스트의 두 경로를 요청합니다. 규칙에 지정한 URL의 응답만 치환되고 다른 경로의 응답은 원문 그대로여야 합니다.",
+        "beforeValue": {
+            "target": "Target payload: sample-marker.",
+            "control": "Control payload: sample-marker."
+        },
+        "observations": [
+            { "label": "지정 경로 응답 본문", "key": "target" },
+            { "label": "다른 경로 응답 본문", "key": "control" }
+        ],
+        "scriptlet": "trusted-replace-fetch-response",
+        "scriptletParams": [
+            "sample-marker",
+            "sample-filtered",
+            "url:https://fetch-fixture.invalid/api/replace-full-url9-target"
+        ],
+        "target": "<div class='target'><script>\nwindow.trfr_9 = null;\ndocument.getElementById('trfr_9_btn').addEventListener('click', async (event) => {\n    event.currentTarget.disabled = true;\n    const readBody = async (url) => {\n        const response = await fetch(url);\n        return response.ok ? response.text() : null;\n    };\n    const [target, control] = await Promise.all([\n        readBody('https://fetch-fixture.invalid/api/replace-full-url9-target').catch(() => null),\n        readBody('https://fetch-fixture.invalid/api/replace-full-url9-control').catch(() => null),\n    ]);\n    window.trfr_9 = { target, control };\n}, { once: true });\n</script></div>",
+        "verification": "jsonEquals:window.trfr_9:{\"target\":\"Target payload: sample-filtered.\",\"control\":\"Control payload: sample-marker.\"}"
     }
 ]

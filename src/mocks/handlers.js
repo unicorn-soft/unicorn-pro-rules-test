@@ -365,4 +365,10 @@ export const handlers = [
     ...noXhrIfHandlers,
     ...noFetchIfHandlers,
     ...echoHandlers,
+    http.get('https://fetch-fixture.invalid/api/replace-full-url9-target', () =>
+        HttpResponse.text('Target payload: sample-marker.')
+    ),
+    http.get('https://fetch-fixture.invalid/api/replace-full-url9-control', () =>
+        HttpResponse.text('Control payload: sample-marker.')
+    ),
 ];

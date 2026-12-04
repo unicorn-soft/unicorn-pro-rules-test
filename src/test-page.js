@@ -244,6 +244,13 @@ function createTestSection(
     const h1El = document.createElement('h1');
     h1El.textContent = `${id}. ${title}`;
     divTitle.appendChild(h1El);
+    if (pageType === 'trusted-replace-fetch-response' && String(id) === '9') {
+        const actionBtn = document.createElement('button');
+        actionBtn.type = 'button';
+        actionBtn.id = 'trfr_9_btn';
+        actionBtn.textContent = '요청 실행';
+        divTitle.appendChild(actionBtn);
+    }
     if (
         ((pageType === 'json-prune-xhr-response' && String(id) === '9') ||
             (pageType === 'json-prune-fetch-response' && String(id) === '9'))

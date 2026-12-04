@@ -29,6 +29,9 @@ export function verifyTrustedReplaceBase(
                 case 'textContains':
                     isMatch = String(actualValue).includes(expected);
                     break;
+                case 'jsonEquals':
+                    isMatch = JSON.stringify(actualValue) === expected;
+                    break;
                 default:
             }
 
