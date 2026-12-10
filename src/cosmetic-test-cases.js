@@ -4,7 +4,6 @@ import { createCase } from './test-case-target.js';
 export function createCosmeticSection(
     {
         id,
-        title,
         desc,
         target,
         filter,
@@ -13,19 +12,18 @@ export function createCosmeticSection(
         testTargetLabel,
         testControl,
     },
-    content
+    content,
+    header
 ) {
     const section = document.createElement('section');
     section.id = `s_${id}`;
     section.className = 'cosmetic-case';
 
-    const header = document.createElement('div');
-    header.className = 'title';
-    const heading = document.createElement('h2');
-    heading.textContent = `${id}. ${title}`;
+    section.setAttribute('aria-labelledby', header.firstElementChild.id);
     const badge = document.createElement('span');
     badge.className = 'result-status';
-    header.append(heading, badge);
+    badge.setAttribute('role', 'status');
+    header.appendChild(badge);
 
     const description = document.createElement('p');
     description.className = 'description';
@@ -37,6 +35,9 @@ export function createCosmeticSection(
     const previewStates = [];
     const sample = createCase(target);
     sample.classList.remove('case');
+    const sharedPreview = testControl?.sharedPreview;
+    const sharedTargets = sharedPreview ? [...sample.querySelectorAll(testTarget)] : null;
+    const sharedControl = sharedPreview ? sample.querySelector(testControl.selector) : null;
     const hadTarget =
         sample.matches(testTarget) || Boolean(sample.querySelector(testTarget));
     const controlPreview = document.createElement('p');
@@ -58,13 +59,17 @@ export function createCosmeticSection(
             caption.appendChild(stateBadge);
             const surface = document.createElement('div');
             surface.className = 'cosmetic-preview-surface';
-            surface.appendChild(item);
+            if (!sharedPreview) surface.appendChild(item);
             figure.append(caption, surface);
             previewStates.push({ figure, stateBadge });
         } else {
             figure.append(caption, item);
         }
         previews.appendChild(figure);
+    }
+    if (sharedPreview) {
+        previews.classList.add('cosmetic-shared-previews');
+        previews.appendChild(sample);
     }
 
     const styles = Object.entries(checkStyle ?? {});
@@ -101,17 +106,22 @@ export function createCosmeticSection(
     filterCode.textContent = createRuleString({ filter });
     filterSection.append(filterTitle, filterCode);
 
-    section.append(header, description, previews, results, filterSection);
+    const card = document.createElement('div');
+    card.className = 'cosmetic-card';
+    card.append(description, previews, results, filterSection);
+    section.append(header, card);
     content.appendChild(section);
     const targetPreview = previews.firstElementChild;
     const expectedState = hides ? '숨김' : '표시';
 
     return () => {
-        const targets = [...targetPreview.querySelectorAll(testTarget)];
-        const control = testControl
-            ? targetPreview.querySelector(testControl.selector)
-            : controlPreview;
-        if (testControl) {
+        const targets = sharedTargets ?? [...targetPreview.querySelectorAll(testTarget)];
+        const control = sharedPreview
+            ? sharedControl
+            : testControl
+              ? targetPreview.querySelector(testControl.selector)
+              : controlPreview;
+        if (testControl && !sharedPreview) {
             for (const element of targets) {
                 if (element.dataset.cosmeticPart !== '숨길 대상')
                     element.dataset.cosmeticPart = '숨길 대상';

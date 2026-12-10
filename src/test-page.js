@@ -5,7 +5,7 @@ import testCase from './index.js';
 import { createRuleString } from './utils/createRuleString.js';
 import { createCase } from './test-case-target.js';
 import { bindRuleListControls } from './test-rule-controls.js';
-import { mountTestPage, mountScriptletCase, mountCosmeticCase } from './test-page-view.js';
+import { createCaseHeader, mountTestPage, mountScriptletCase, mountCosmeticCase } from './test-page-view.js';
 import { verifyGlobalValue } from './scriptlet-verifiers/global-value-check.js';
 import { verifyJsonPrune } from './scriptlet-verifiers/json-prune.js';
 import { verifyTrustedReplaceBase } from './scriptlet-verifiers/trusted-replace.js';
@@ -239,11 +239,7 @@ function createTestSection(
     const section = document.createElement('section');
     section.id = `s_${id}`;
 
-    const divTitle = document.createElement('div');
-    divTitle.className = 'title';
-    const h1El = document.createElement('h1');
-    h1El.textContent = `${id}. ${title}`;
-    divTitle.appendChild(h1El);
+    const divTitle = createCaseHeader(id, title);
     if (pageType === 'trusted-replace-fetch-response' && String(id) === '9') {
         const actionBtn = document.createElement('button');
         actionBtn.type = 'button';
@@ -396,7 +392,7 @@ function createTestSection(
     section.appendChild(filtersEl);
 
     mountScriptletCase(section, divTitle, filterCode.textContent, {
-        id, consoleCommand, comparison: Boolean(comparisonBoxes), verification,
+        consoleCommand, comparison: Boolean(comparisonBoxes), verification,
     });
 
     if (targetEl && comparisonBoxes) {

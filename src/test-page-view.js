@@ -63,20 +63,27 @@ export function mountTestPage(rules, type) {
 }
 
 export function mountCosmeticCase(testCase) {
-    const readCase = createCosmeticSection(testCase, testCards);
+    const header = createCaseHeader(testCase.id, testCase.title);
+    const readCase = createCosmeticSection(testCase, testCards, header);
     readCosmeticCases.push(readCase);
     if (readCosmeticCases.length === 1) observeCosmeticCases(readCosmeticCases);
     else readCase();
 }
 
-export function mountScriptletCase(
-    card, title, rule, { id, consoleCommand, comparison, verification }
-) {
-    card.className = 'scriptlet-card';
+export function createCaseHeader(id, title) {
+    const header = document.createElement('div');
+    header.className = 'title';
     const heading = document.createElement('h2');
     heading.id = `case-title-${id}`;
-    heading.textContent = title.firstElementChild.textContent;
-    title.firstElementChild.replaceWith(heading);
+    heading.textContent = `${id}. ${title}`;
+    header.appendChild(heading);
+    return header;
+}
+
+export function mountScriptletCase(
+    card, title, rule, { consoleCommand, comparison, verification }
+) {
+    card.className = 'scriptlet-card';
 
     const actions = document.createElement('div');
     actions.className = 'case-actions';
@@ -131,7 +138,7 @@ export function mountScriptletCase(
 
     const section = document.createElement('section');
     section.className = 'scriptlet-case';
-    section.setAttribute('aria-labelledby', heading.id);
+    section.setAttribute('aria-labelledby', title.firstElementChild.id);
     section.append(title, card);
     testCards.appendChild(section);
 }
