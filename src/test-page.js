@@ -311,13 +311,6 @@ function createTestSection(
         divTitle.appendChild(actionBtn);
     }
     if (pageType === 'no-xhr-if' && String(id) === '14') {
-        const actionBtn = document.createElement('button');
-        actionBtn.type = 'button';
-        actionBtn.id = 'trfr_8_btn';
-        actionBtn.textContent = '요청 실행';
-        divTitle.appendChild(actionBtn);
-    }
-    if (pageType === 'no-xhr-if' && String(id) === '14') {
       const actionBtn = document.createElement('button');
       actionBtn.type = 'button';
       actionBtn.id = 'nxif_14_btn';
