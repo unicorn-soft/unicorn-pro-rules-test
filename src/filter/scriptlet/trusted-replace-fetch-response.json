@@ -73,6 +73,17 @@
         "verification": "textEquals:window.trfr_7:/api/replace-final7|basic|true|replaced||/api/replace-final7|basic|true|replaced"
     },
     {
+        "id": "8",
+        "runOn": "button",
+        "title": "Request의 메서드를 init.method로 변경",
+        "desc": "POST 전용 치환 규칙을 적용한 뒤 요청을 실행합니다. GET → POST는 실제 POST로 전달되어 본문이 치환되고, POST → PUT은 실제 PUT으로 전달되어 전체 본문이 그대로인지 확인합니다.",
+        "beforeValue": "POST|Sample advertisement content||PUT|Sample advertisement content",
+        "scriptlet": "trusted-replace-fetch-response",
+        "scriptletParams": ["advertisement", "filtered", "url:/api/replace-method8 method:POST"],
+        "target": "<div class='target'><script>\nwindow.trfr_8 = null;\ndocument.getElementById('trfr_8_btn').addEventListener('click', async (event) => {\n    event.currentTarget.disabled = true;\n    const runMethodOverride = async (requestMethod, method) => {\n        const request = new Request('/api/replace-method8', { method: requestMethod });\n        const response = await fetch(request, { method });\n        return [response.headers.get('X-QA-Request-Method'), await response.text()].join('|');\n    };\n    try {\n        const results = await Promise.all([\n            runMethodOverride('GET', 'POST'),\n            runMethodOverride('POST', 'PUT'),\n        ]);\n        window.trfr_8 = results.join('||');\n    } catch (error) {\n        window.trfr_8 = error.message;\n    }\n}, { once: true });\n</script></div>",
+        "verification": "textEquals:window.trfr_8:POST|Sample filtered content||PUT|Sample advertisement content"
+    },
+    {
         "id": "9",
         "runOn": "button",
         "title": "전체 URL 옵션 조건부 치환",
