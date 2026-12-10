@@ -1,7 +1,13 @@
 import { EXTENDED_CSS_LABELS } from './test-cases.js';
-import { initializeTestNavigation, setTestGuideDefault } from './test-navigation.js';
+import {
+    initializeTestNavigation,
+    setTestGuideDefault,
+} from './test-navigation.js';
 import { STORAGE_COOKIE_TYPES } from './storage-test-state.js';
-import { createCosmeticSection, observeCosmeticCases } from './cosmetic-test-cases.js';
+import {
+    createCosmeticSection,
+    observeCosmeticCases,
+} from './cosmetic-test-cases.js';
 
 const CSS_RESULTS = {
     basic: '규칙이 적용되면 각 카드의 대상 요소가 숨겨집니다.',
@@ -47,7 +53,9 @@ export function mountTestPage(rules, type) {
     const steps = document.createElement('ol');
     steps.className = 'copy-desc test-steps';
     for (const instruction of [
-        cssLabel ? '이 페이지의 규칙을 복사하세요.' : '확인할 케이스의 규칙을 복사하세요.',
+        cssLabel
+            ? '이 페이지의 규칙을 복사하세요.'
+            : '확인할 케이스의 규칙을 복사하세요.',
         '유니콘 Pro의 사용자 규칙에 붙여넣고 저장한 뒤 켜세요.',
         isStorage
             ? '사이드바에서 같은 항목을 다시 선택하고 카드 안내에 따라 결과를 확인하세요.'
@@ -81,7 +89,10 @@ export function createCaseHeader(id, title) {
 }
 
 export function mountScriptletCase(
-    card, title, rule, { consoleCommand, comparison, verification }
+    card,
+    title,
+    rule,
+    { consoleCommand, comparison, verification }
 ) {
     card.className = 'scriptlet-card';
 
@@ -92,7 +103,10 @@ export function mountScriptletCase(
     const ruleText = document.createElement('pre');
     ruleText.className = 'case-rule';
     ruleText.textContent = rule;
-    ruleRow.append(ruleText, createCopyButton(rule, '규칙 복사', 'copy-rule-button'));
+    ruleRow.append(
+        ruleText,
+        createCopyButton(rule, '규칙 복사', 'copy-rule-button')
+    );
     actions.appendChild(ruleRow);
     const action = title.querySelector('button');
     if (action) {
@@ -118,7 +132,9 @@ export function mountScriptletCase(
     }
 
     const description = card.querySelector('.description');
-    for (const button of description.querySelectorAll('.copy-console-command')) {
+    for (const button of description.querySelectorAll(
+        '.copy-console-command'
+    )) {
         const command = button.previousElementSibling.textContent.trim();
         button.replaceWith(createCopyButton(command, '복사'));
     }
@@ -131,7 +147,12 @@ export function mountScriptletCase(
         const command = document.createElement('p');
         const code = document.createElement('code');
         code.textContent = consoleCommand;
-        command.append('콘솔에서 확인 ', code, ' ', createCopyButton(consoleCommand, '복사'));
+        command.append(
+            '콘솔에서 확인 ',
+            code,
+            ' ',
+            createCopyButton(consoleCommand, '복사')
+        );
         details.appendChild(command);
     }
     card.querySelector('.filter').replaceWith(details);
@@ -156,7 +177,9 @@ function createCopyButton(value, label, className = '') {
         } catch {
             button.textContent = '복사 실패';
         }
-        setTimeout(() => { button.textContent = label; }, 1500);
+        setTimeout(() => {
+            button.textContent = label;
+        }, 1500);
     });
     return button;
 }

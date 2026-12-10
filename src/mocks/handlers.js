@@ -257,11 +257,13 @@ const replaceFetchHandlers = Object.keys(replaceFetchMockResponses)
     })
     .flat()
     .concat(
-        http.get('/api/replace-redirect7', () =>
-            new HttpResponse(null, {
-                status: 302,
-                headers: { Location: '/api/replace-final7' },
-            })
+        http.get(
+            '/api/replace-redirect7',
+            () =>
+                new HttpResponse(null, {
+                    status: 302,
+                    headers: { Location: '/api/replace-final7' },
+                })
         )
     );
 
@@ -282,7 +284,8 @@ export const noXhrIfMockResponses = {
     '/api/block-multi': 'original-response-multi',
     '/api/block-rand': 'original-response-rand',
     '/api/block-method-rand': 'original-response-method-rand',
-    '/api/redefine-nxif-constructor': 'original-response-redefine-nxif-constructor',
+    '/api/redefine-nxif-constructor':
+        'original-response-redefine-nxif-constructor',
     '/api/block-completion-timing': 'original-response-block-completion-timing',
     '/api/abort-pending-xhr': 'original-response-abort-pending-xhr',
 };
@@ -393,7 +396,8 @@ export const handlers = [
     http.get('https://fetch-fixture.invalid/api/replace-full-url9-target', () =>
         HttpResponse.text('Target payload: sample-marker.')
     ),
-    http.get('https://fetch-fixture.invalid/api/replace-full-url9-control', () =>
-        HttpResponse.text('Control payload: sample-marker.')
+    http.get(
+        'https://fetch-fixture.invalid/api/replace-full-url9-control',
+        () => HttpResponse.text('Control payload: sample-marker.')
     ),
 ];

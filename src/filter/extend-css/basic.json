@@ -117,7 +117,10 @@
         "title": "숫자가 있는 제목 뒤의 목록만 숨기기",
         "desc": "<strong>999</strong>가 들어 있는 제목을 조건으로 찾고, 그 뒤 블록의 <strong>Some item 목록</strong>만 숨깁니다.<br>999가 들어 있는 제목은 계속 보여야 합니다.",
         "testTargetLabel": "Some item 목록",
-        "testControl": { "selector": "#case12", "label": "숫자 999가 있는 제목" },
+        "testControl": {
+            "selector": "#case12",
+            "label": "숫자 999가 있는 제목"
+        },
         "target": "<div><div><h1 id=\"case12\"><span>999</span></h1></div><div><ul class=\"target\"><li>Some item</li></ul></div></div>",
         "checkStyle": {
             "display": "none"
@@ -140,7 +143,10 @@
         "title": "배경색과 바로 뒤 요소 조건으로 숨기기",
         "desc": "<strong>앞 요소</strong>는 ID가 없고 배경색이 <code>#fffef9</code>이며, <strong>바로 뒤 요소</strong>도 ID가 없습니다.<br>이 조건을 만족하면 앞의 연한 노란색 요소만 숨겨지고, 뒤 요소는 계속 보여야 합니다.",
         "testTargetLabel": "앞의 연한 노란색 요소",
-        "testControl": { "selector": ".target + div", "label": "바로 뒤의 요소" },
+        "testControl": {
+            "selector": ".target + div",
+            "label": "바로 뒤의 요소"
+        },
         "target": "<div id=\"case14\"><div class=\"target\" style=\"background-color: rgb(255, 254, 249);\"><p>앞의 연한 노란색 요소</p></div><div><p>바로 뒤의 요소</p></div></div>",
         "checkStyle": {
             "display": "none"
@@ -200,7 +206,10 @@
         "title": "쉼표가 든 자식 속성값과 문구로 부모 숨기기",
         "desc": "같은 자식 요소에 <code>data-label=\"a,b\"</code>와 문구 <code>AD</code>가 있으면 부모 상자가 숨겨져야 합니다. 두 조건이 다른 자식에 있는 대조 상자는 계속 보여야 합니다.",
         "testTargetLabel": "두 조건이 같은 자식에 있는 상자",
-        "testControl": { "selector": ".target + div", "label": "두 조건이 다른 자식에 있는 상자" },
+        "testControl": {
+            "selector": ".target + div",
+            "label": "두 조건이 다른 자식에 있는 상자"
+        },
         "target": "<div id=\"case19\"><div class=\"target\"><span data-label=\"a,b\">AD</span></div><div><span data-label=\"a\">AD</span> <span data-label=\"a,b\">INFO</span></div></div>",
         "checkStyle": {
             "display": "none"

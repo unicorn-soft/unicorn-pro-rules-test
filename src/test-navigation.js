@@ -12,9 +12,14 @@ export function setTestGuideDefault(guide) {
     });
 }
 
-export function renderTestLinks(container, { scriptlet, activeType, root = './' }) {
+export function renderTestLinks(
+    container,
+    { scriptlet, activeType, root = './' }
+) {
     const types = scriptlet
-        ? Object.keys(testCase).filter((type) => !Object.hasOwn(EXTENDED_CSS_LABELS, type))
+        ? Object.keys(testCase).filter(
+              (type) => !Object.hasOwn(EXTENDED_CSS_LABELS, type)
+          )
         : Object.keys(EXTENDED_CSS_LABELS);
     for (const type of types) {
         const link = document.createElement('a');
@@ -27,7 +32,9 @@ export function renderTestLinks(container, { scriptlet, activeType, root = './' 
         link.textContent = EXTENDED_CSS_LABELS[type] ?? type;
         if (type === activeType) link.setAttribute('aria-current', 'page');
         if (needsSetup)
-            link.addEventListener('click', () => prepareStorageCookieTests(type, testCase[type]));
+            link.addEventListener('click', () =>
+                prepareStorageCookieTests(type, testCase[type])
+            );
         container.appendChild(link);
     }
 }
@@ -93,7 +100,9 @@ export function initializeTestNavigation(layout, panel, type, root) {
         if (desktop.matches) {
             const open = sidebar.hidden;
             setDesktopOpen(open);
-            (open ? sidebarBar.toggle : mainBar.toggle).focus({ preventScroll: true });
+            (open ? sidebarBar.toggle : mainBar.toggle).focus({
+                preventScroll: true,
+            });
         } else if (drawer.open) {
             drawer.close();
         } else {

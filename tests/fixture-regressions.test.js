@@ -39,8 +39,9 @@ test('함수 주입은 유효한 코드를 만들며 주입 함수와 기존 함
         )
     );
     const item = cases.find((item) => item.id === '10');
-    const [source, runner] = [...item.target.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
-        .map((match) => match[1]);
+    const [source, runner] = [
+        ...item.target.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi),
+    ].map((match) => match[1]);
     const run = (code) => {
         let execute;
         const staged = {
@@ -52,11 +53,15 @@ test('함수 주입은 유효한 코드를 만들며 주입 함수와 기존 함
         const context = {
             window: {},
             document: {
-                currentScript: { parentElement: { querySelector: () => staged } },
+                currentScript: {
+                    parentElement: { querySelector: () => staged },
+                },
                 head: { appendChild() {} },
                 createElement: () => ({ remove() {} }),
             },
-            queueMicrotask: (callback) => { execute = callback; },
+            queueMicrotask: (callback) => {
+                execute = callback;
+            },
         };
         runInNewContext(runner, context);
         assert.equal(context.window.rpnt_10, null);

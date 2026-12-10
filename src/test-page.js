@@ -5,7 +5,12 @@ import testCase from './index.js';
 import { createRuleString } from './utils/createRuleString.js';
 import { createCase } from './test-case-target.js';
 import { bindRuleListControls } from './test-rule-controls.js';
-import { createCaseHeader, mountTestPage, mountScriptletCase, mountCosmeticCase } from './test-page-view.js';
+import {
+    createCaseHeader,
+    mountTestPage,
+    mountScriptletCase,
+    mountCosmeticCase,
+} from './test-page-view.js';
 import { verifyGlobalValue } from './scriptlet-verifiers/global-value-check.js';
 import { verifyJsonPrune } from './scriptlet-verifiers/json-prune.js';
 import { verifyTrustedReplaceBase } from './scriptlet-verifiers/trusted-replace.js';
@@ -78,7 +83,9 @@ async function enableMocking() {
     if (params.has('storageProbe')) return;
     const isScriptlet = currentCase.some((c) => c.scriptlet);
     if (isScriptlet) {
-        initializeResults(type, currentCase, { executionMode: 'product-rules' });
+        initializeResults(type, currentCase, {
+            executionMode: 'product-rules',
+        });
         window.getTestResults = getTestResults;
     }
     const activeRun = getActiveRun(type);
@@ -145,7 +152,8 @@ function renderRulesCopy(type, currentCase) {
 
     const desc = document.createElement('p');
     desc.className = 'copy-desc';
-    desc.textContent = '이 카테고리의 규칙을 제품에 적용한 뒤 테스트하세요. 다른 카테고리의 규칙은 제거하세요. 적용 전 값은 테스트 케이스에 정의된 원본 값입니다.';
+    desc.textContent =
+        '이 카테고리의 규칙을 제품에 적용한 뒤 테스트하세요. 다른 카테고리의 규칙은 제거하세요. 적용 전 값은 테스트 케이스에 정의된 원본 값입니다.';
 
     const buttons = document.createElement('div');
     buttons.className = 'buttons';
@@ -231,7 +239,15 @@ function createTestSection(
 ) {
     if (!scriptlet) {
         mountCosmeticCase({
-            id, title, desc, target, filter, checkStyle, testTarget, testTargetLabel, testControl,
+            id,
+            title,
+            desc,
+            target,
+            filter,
+            checkStyle,
+            testTarget,
+            testTargetLabel,
+            testControl,
         });
         return;
     }
@@ -248,8 +264,8 @@ function createTestSection(
         divTitle.appendChild(actionBtn);
     }
     if (
-        ((pageType === 'json-prune-xhr-response' && String(id) === '9') ||
-            (pageType === 'json-prune-fetch-response' && String(id) === '9'))
+        (pageType === 'json-prune-xhr-response' && String(id) === '9') ||
+        (pageType === 'json-prune-fetch-response' && String(id) === '9')
     ) {
         const actionBtn = document.createElement('button');
         actionBtn.id =
@@ -266,10 +282,7 @@ function createTestSection(
         actionBtn.style.cursor = 'pointer';
         divTitle.appendChild(actionBtn);
     }
-    if (
-        pageType === 'trusted-json-edit-fetch-request' &&
-        String(id) === '14'
-    ) {
+    if (pageType === 'trusted-json-edit-fetch-request' && String(id) === '14') {
         const actionBtn = document.createElement('button');
         actionBtn.id = 'tjefr_14_btn';
         actionBtn.textContent = '/api/edit-request-14 요청';
@@ -285,7 +298,8 @@ function createTestSection(
     ) {
         const actionBtn = document.createElement('button');
         actionBtn.id = `tjexr_${id}_btn`;
-        actionBtn.textContent = String(id) === '14' ? '/api/edit-xhr-request-14 요청' : '요청 실행';
+        actionBtn.textContent =
+            String(id) === '14' ? '/api/edit-xhr-request-14 요청' : '요청 실행';
         actionBtn.style.marginLeft = 'auto';
         actionBtn.style.fontSize = '12px';
         actionBtn.style.padding = '4px 8px';
@@ -307,14 +321,14 @@ function createTestSection(
         divTitle.appendChild(actionBtn);
     }
     if (pageType === 'no-xhr-if' && String(id) === '14') {
-      const actionBtn = document.createElement('button');
-      actionBtn.type = 'button';
-      actionBtn.id = 'nxif_14_btn';
-      actionBtn.textContent = '요청 실행';
-      actionBtn.style.fontSize = '12px';
-      actionBtn.style.padding = '4px 8px';
-      actionBtn.style.cursor = 'pointer';
-      divTitle.appendChild(actionBtn);
+        const actionBtn = document.createElement('button');
+        actionBtn.type = 'button';
+        actionBtn.id = 'nxif_14_btn';
+        actionBtn.textContent = '요청 실행';
+        actionBtn.style.fontSize = '12px';
+        actionBtn.style.padding = '4px 8px';
+        actionBtn.style.cursor = 'pointer';
+        divTitle.appendChild(actionBtn);
     }
     section.appendChild(divTitle);
 
@@ -392,24 +406,30 @@ function createTestSection(
     section.appendChild(filtersEl);
 
     mountScriptletCase(section, divTitle, filterCode.textContent, {
-        consoleCommand, comparison: Boolean(comparisonBoxes), verification,
+        consoleCommand,
+        comparison: Boolean(comparisonBoxes),
+        verification,
     });
 
     if (targetEl && comparisonBoxes) {
-        bindResult(section, [
-            {
-                box: comparisonBoxes.left,
-                name: 'left',
-                label: comparison.leftLabel,
-                verification: comparison.leftVerification,
-            },
-            {
-                box: comparisonBoxes.right,
-                name: 'right',
-                label: comparison.rightLabel,
-                verification: comparison.rightVerification,
-            },
-        ], { titleBar: divTitle });
+        bindResult(
+            section,
+            [
+                {
+                    box: comparisonBoxes.left,
+                    name: 'left',
+                    label: comparison.leftLabel,
+                    verification: comparison.leftVerification,
+                },
+                {
+                    box: comparisonBoxes.right,
+                    name: 'right',
+                    label: comparison.rightLabel,
+                    verification: comparison.rightVerification,
+                },
+            ],
+            { titleBar: divTitle }
+        );
         observeComparisonResult(
             targetEl,
             comparison.leftVerification,
@@ -422,7 +442,11 @@ function createTestSection(
         );
     } else if (targetEl) {
         const box = targetEl.closest('.target-box');
-        if (scriptlet) bindResult(section, [{ box, verification }], { titleBar: divTitle, observations });
+        if (scriptlet)
+            bindResult(section, [{ box, verification }], {
+                titleBar: divTitle,
+                observations,
+            });
         const verify = () =>
             observeTargetDisplay(
                 targetEl,
@@ -431,7 +455,9 @@ function createTestSection(
                 pageType,
                 activeRun
             );
-        const button = section.querySelector('[data-run-request]') ?? divTitle.querySelector('button');
+        const button =
+            section.querySelector('[data-run-request]') ??
+            divTitle.querySelector('button');
         if (runOn === 'button' && button) {
             setResultStatus(box, 'pending', '요청 실행 버튼을 누르세요');
             button.addEventListener('click', verify, { once: true });
@@ -582,7 +608,10 @@ function observeScriptletResult(
 ) {
     const [verificationType] = verification.split(':');
     if (STORAGE_COOKIE_TYPES.has(pageType))
-        return verifyStorageCookie(verification, parentBox, { pageType, activeRun });
+        return verifyStorageCookie(verification, parentBox, {
+            pageType,
+            activeRun,
+        });
 
     switch (pageType) {
         case 'json-prune-xhr-response':
@@ -597,9 +626,15 @@ function observeScriptletResult(
             return;
         case 'trusted-replace-fetch-response':
         case 'trusted-replace-outbound-text':
-            return verifyTrustedReplaceBase(verification, parentBox, { logLabel: pageType });
+            return verifyTrustedReplaceBase(verification, parentBox, {
+                logLabel: pageType,
+            });
         case 'trusted-replace-node-text':
-            return verifyTrustedReplaceNodeText(targetEl, verification, parentBox);
+            return verifyTrustedReplaceNodeText(
+                targetEl,
+                verification,
+                parentBox
+            );
         case 'no-xhr-if':
             return verifyNoXhrIf(targetEl, verification, parentBox);
         case 'no-fetch-if':

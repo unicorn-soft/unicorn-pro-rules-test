@@ -1,7 +1,10 @@
 [
     {
         "id": "1",
-        "knownException": { "platforms": ["Windows"], "reason": "기존 QA에서 기본 치환 결과에 대한 테스트 판정 예외로 공지되었습니다." },
+        "knownException": {
+            "platforms": ["Windows"],
+            "reason": "기존 QA에서 기본 치환 결과에 대한 테스트 판정 예외로 공지되었습니다."
+        },
         "beforeValue": "This content has ads-base content",
         "title": "DIV 텍스트 기본 치환 (풀네임 'trusted-replace-node-text' 사용)",
         "desc": "DIV에 포함된 'ads-base'를 'removed'로 치환",
@@ -12,7 +15,10 @@
     },
     {
         "id": "1-alias-1",
-        "knownException": { "platforms": ["Windows"], "reason": "기존 QA에서 기본 치환 결과에 대한 테스트 판정 예외로 공지되었습니다." },
+        "knownException": {
+            "platforms": ["Windows"],
+            "reason": "기존 QA에서 기본 치환 결과에 대한 테스트 판정 예외로 공지되었습니다."
+        },
         "beforeValue": "This content has ads-alias_first content",
         "title": "DIV 텍스트 기본 치환 (별칭 'trusted-rpnt' 사용)",
         "desc": "DIV에 포함된 'ads-alias_first'을 'removed'로 치환",
@@ -23,7 +29,10 @@
     },
     {
         "id": "1-alias-2",
-        "knownException": { "platforms": ["Windows"], "reason": "기존 QA에서 기본 치환 결과에 대한 테스트 판정 예외로 공지되었습니다." },
+        "knownException": {
+            "platforms": ["Windows"],
+            "reason": "기존 QA에서 기본 치환 결과에 대한 테스트 판정 예외로 공지되었습니다."
+        },
         "beforeValue": "This content has ads-alias_second content",
         "title": "DIV 텍스트 기본 치환 (별칭 'rpnt' 사용)",
         "desc": "DIV에 포함된 'ads-alias_second'를 'removed'로 치환",
@@ -43,7 +52,10 @@
     },
     {
         "id": "3",
-        "knownException": { "platforms": ["Windows"], "reason": "기존 QA에서 기본 치환 결과에 대한 테스트 판정 예외로 공지되었습니다." },
+        "knownException": {
+            "platforms": ["Windows"],
+            "reason": "기존 QA에서 기본 치환 결과에 대한 테스트 판정 예외로 공지되었습니다."
+        },
         "beforeValue": "This has promo marker",
         "title": "정규식 치환(키워드: promo)",
         "desc": "DIV 텍스트의 'promo'를 정규식 /promo/로 치환",

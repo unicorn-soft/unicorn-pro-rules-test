@@ -63,7 +63,8 @@ export function expectedValue(verification = '') {
     const [type, , ...parts] = verification.split(':');
     const expected = parts.join(':');
     if (type === 'textBlocked') return '';
-    if (type === 'cookieValue' || type === 'storageValue') return parts[0] ?? '';
+    if (type === 'cookieValue' || type === 'storageValue')
+        return parts[0] ?? '';
     if (type === 'arrayEmpty') return [];
     if (type === 'objectEmpty') return {};
     if (type === 'textBlockedEmpty') return 'responseType에 맞는 빈 응답';
@@ -139,7 +140,11 @@ export function initializeResults(type, cases, context = {}) {
     }
 }
 
-export function bindResult(section, boxes, { titleBar, details, observations }) {
+export function bindResult(
+    section,
+    boxes,
+    { titleBar, details, observations }
+) {
     const result = results.get(section.id.slice(2));
     if (!result) return;
     const panel = document.createElement('div');
@@ -299,18 +304,16 @@ function render(result) {
     view.reason.hidden = !reasonText;
     for (const { check, key, expected, actual } of view.rows) {
         const manual = check.executionStatus === 'manual' && key === undefined;
-        expected.textContent =
-            manual
-                ? '설명 참조'
-                : formatObservation(observationValue(check.expected, key));
-        actual.textContent =
-            manual
-                ? '수동 확인'
-                : !Object.hasOwn(check, 'error')
-                  ? '측정 전'
-                  : check.error
-                    ? '조회 오류'
-                    : formatObservation(observationValue(check.actual, key));
+        expected.textContent = manual
+            ? '설명 참조'
+            : formatObservation(observationValue(check.expected, key));
+        actual.textContent = manual
+            ? '수동 확인'
+            : !Object.hasOwn(check, 'error')
+              ? '측정 전'
+              : check.error
+                ? '조회 오류'
+                : formatObservation(observationValue(check.actual, key));
     }
     view.pre.textContent = formatJSON(result);
     if (statusChanged) renderResultOverview();
