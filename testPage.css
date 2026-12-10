@@ -113,8 +113,7 @@ pre,
     }
 }
 
-section > .title,
-.scriptlet-case > .title {
+section > .title {
     padding: 0;
     display: flex;
     align-items: flex-start;
@@ -122,20 +121,21 @@ section > .title,
     gap: 0.75rem;
 }
 
-.test-cards > .scriptlet-case {
+.test-cards > :is(.scriptlet-case, .cosmetic-case) {
     --case-padding: clamp(1rem, 4vw, 1.5rem);
     padding: 0;
     overflow: clip;
 }
 
-.scriptlet-case > .title {
+:is(.scriptlet-case, .cosmetic-case) > .title {
     align-items: center;
     padding: 0.75rem var(--case-padding);
     border-bottom: 1px solid #dfe4ea;
     background: #f6f8fa;
 }
 
-.scriptlet-case > .scriptlet-card {
+.scriptlet-case > .scriptlet-card,
+.cosmetic-case > .cosmetic-card {
     padding: var(--case-padding);
 }
 
@@ -450,6 +450,44 @@ body > .test-layout {
     font: 600 0.8125rem/1.5 sans-serif;
 }
 
+.cosmetic-shared-previews {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.cosmetic-shared-previews > figure {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: 1 / span 2;
+    row-gap: 0.5rem;
+}
+
+.cosmetic-shared-previews .cosmetic-preview-surface {
+    margin-top: 0;
+}
+
+/* 각 항목을 좌우에 표시하면서 DOM에서는 같은 목록의 자식으로 둔다. */
+.cosmetic-shared-previews > ul {
+    display: contents;
+}
+
+.cosmetic-shared-previews > ul > li {
+    grid-row: 2;
+    align-self: start;
+    margin: 0.75rem 1.6875rem 0;
+    list-style-position: inside;
+    overflow-wrap: anywhere;
+}
+
+.cosmetic-shared-previews > figure:first-child,
+.cosmetic-shared-previews > ul > li:first-child {
+    grid-column: 1;
+}
+
+.cosmetic-shared-previews > figure:nth-child(2),
+.cosmetic-shared-previews > ul > li:nth-child(2) {
+    grid-column: 2;
+}
+
 .cosmetic-observations dd {
     margin: 0.25rem 0 0;
     overflow-wrap: anywhere;
@@ -653,34 +691,13 @@ code,
     word-break: break-all;
 }
 
-.cosmetic-case .result-status {
-    display: inline-flex;
-    flex: none;
-    align-items: center;
-    gap: 0.375rem;
-    padding: 0.25rem 0.625rem;
-    border-radius: 999px;
-    background: #eef1f4;
-    color: #475467;
-    font-size: 0.9375rem;
-    font-weight: bold;
-    line-height: 1.4;
-    white-space: nowrap;
-}
-
-.cosmetic-case .result-status::before {
-    content: '';
-    width: 0.375rem;
-    height: 0.375rem;
-    border-radius: 50%;
-    background: currentColor;
-}
-
-.scriptlet-case:has(> .scriptlet-card[data-status='success']) > .title {
+.scriptlet-case:has(> .scriptlet-card[data-status='success']) > .title,
+.cosmetic-case[data-status='success'] > .title {
     background: #edf9f0;
 }
 
-.scriptlet-case:has(> .scriptlet-card[data-status='fail']) > .title {
+.scriptlet-case:has(> .scriptlet-card[data-status='fail']) > .title,
+.cosmetic-case[data-status='fail'] > .title {
     background: #fdf0f0;
 }
 
