@@ -13,21 +13,22 @@
 
 ### 기본 테스트 절차
 
-1. [데모 사이트](https://unicorn-soft.github.io/unicorn-pro-rules-test/)에 접속
-2. 홈에서 유형을 선택하고 테스트 페이지에서 확인할 규칙을 복사
-3. 복사한 규칙을 Unicorn Pro 사용자 규칙에 추가
-4. 테스트 페이지를 새로고침한 뒤 결과 확인. 쿠키·저장소 테스트는 사이드바에서 같은 항목을 다시 선택
+1. [데모 사이트](https://unicorn-soft.github.io/unicorn-pro-rules-test/) 또는 로컬 홈에 접속
+2. 홈에서 유형을 선택하고 테스트 페이지에서 확인할 규칙을 복사. 상단의 `테스트 규칙 전체 복사`는 현재 유형의 규칙을, Scriptlet 카드의 `규칙 복사`는 해당 케이스의 규칙을 복사
+3. 복사한 규칙을 Unicorn Pro 사용자 규칙에 저장하고 활성화
+4. 테스트 페이지를 새로고침한 뒤 결과 확인. 쿠키·저장소 테스트는 사이드바에서 같은 항목을 다시 선택하고, 실행 버튼이 있는 케이스는 카드 안내에 따라 실행
 
 ### 테스트 성공 기준
 
-- 각 테스트 페이지에서 빨간색 박스가 보이지 않아야 합니다
-- 모든 CSS 규칙이 정상적으로 적용되어야 합니다
+- 두 유형 모두 카드의 `번호. 케이스 제목` 옆에서 판정을 확인합니다.
+- 확장 CSS는 테스트 대상이 기대한 대로 숨겨지거나 제거되거나 지정한 스타일로 바뀌고, 대조 요소는 계속 보여야 성공입니다.
+- Scriptlet은 카드의 관찰 항목별 기대값과 실제값을 비교합니다. 모든 검증이 완료되고 각 항목이 기대 동작을 만족하면 성공입니다.
 
 ### 공통 결과와 JSON 내보내기
 
-모든 스크립틀릿 항목은 화면의 `결과 상세`와 `JSON 결과 내보내기`에서 같은 결과를 제공합니다. `window.getTestResults()`도 동일한 결과의 복사본을 반환합니다.
+Scriptlet 페이지 상단에서 상태별 개수를 확인하고 `실패만 보기`로 실패한 케이스를 모아볼 수 있습니다. 카드의 `결과 상세`를 펼치면 해당 케이스의 JSON을 확인할 수 있고, 콘솔 확인 명령이 있는 경우 `복사` 버튼으로 복사할 수 있습니다.
 
-각 카드에서 확인할 값의 기대값·실제값과 판정을 보여줍니다. JSON에는 `before`, `actual`, `expected`, `verdict`를 기록합니다. `before`는 테스트 케이스에 정의된 원본 값입니다. Scriptlet 규칙은 페이지가 주입하지 않으므로 제품에 적용한 규칙으로 검사합니다.
+`JSON 결과 내보내기`는 현재 유형의 전체 결과를 JSON 파일로 저장합니다. `window.getTestResults()`도 동일한 결과의 복사본을 반환합니다. JSON의 `before`는 테스트 케이스에 정의된 원본 값입니다. Scriptlet 규칙은 제품에 적용한 규칙으로 검사합니다.
 
 - `schemaVersion`: 결과 형식 버전(현재 1)
 - `category`, `id`, `title`: 카테고리와 항목 식별자
@@ -53,7 +54,7 @@
     - 검증: 최종 대상에 `display: none`이 적용됐는지 확인한다.
 - `:matches-css(...)`
     - 역할: 요소의 CSS 값이 조건과 일치하면 매칭한다.
-    - 검증: 매칭 결과로 `.target`에 `display: none`이 적용됐는지 확인한다.
+    - 검증: 요소 숨김 4번에서는 두 `Blue text` 항목 중 글자색이 `rgb(0, 0, 255)`인 왼쪽 항목만 숨겨지고, `rgb(0, 1, 255)`인 오른쪽 대조 요소는 계속 보여야 한다.
 - `:has-text(...)`
     - 역할: 요소의 텍스트가 조건(문자열/정규식)에 매칭되면 매칭한다.
     - 검증: 매칭 결과로 `.target`에 `display: none`이 적용됐는지 확인한다.
@@ -65,7 +66,7 @@
     - 검증: computedStyle이 케이스의 `checkStyle`과 일치하는지 확인한다.
 - `:remove()`
     - 역할: 매칭된 요소를 DOM에서 제거한다.
-    - 검증: `MutationObserver`로 `.target` 노드가 제거됐는지(removedNodes) 확인한다.
+    - 검증: 테스트 대상이 DOM에서 제거되고 대조 요소는 계속 보이는지 확인한다.
 
 ### Scriptlet 테스트
 
@@ -117,6 +118,12 @@
 - `trusted-json-edit-xhr-request`
     - 역할: XHR 요청 body(JSON)에서 지정 경로의 key를 삭제·수정한다.
     - 검증: echo된 요청 JSON을 `jsonEquals`로 확인한다(deepEqual).
+- `set-cookie`, `trusted-set-cookie`
+    - 역할: 지정한 이름과 값으로 쿠키를 설정한다.
+    - 검증: 저장된 값과 경로, 기존 값 유지, 새로고침 등 케이스별 옵션을 확인한다.
+- `set-local-storage-item`, `trusted-set-local-storage-item`
+    - 역할: localStorage 항목을 설정하거나 삭제한다.
+    - 검증: 저장된 값, 정규표현식에 맞는 키의 삭제, 새로고침 동작을 확인한다.
 
 ## 📌 테스트 케이스 추가 방법
 
@@ -141,11 +148,11 @@ JSON만 추가하는 게 아니라 `src/test-cases.js`에 해당 JSON을 import 
 - `testCase['my-new-type'] = myNewTypeCases` 등록
 - 홈과 사이드바의 테스트 링크는 `testCase`에서 생성됩니다.
 
-### 3) 검증 방식(왜 빨간 박스가 사라지는가)
+### 3) 케이스별 검증 방식
 
 각 케이스는 테스트 페이지(`src/test-page.js`)에서 렌더링되고 아래 방식으로 판정합니다.
 
-- CSS/DOM 제거 계열: `MutationObserver`로 “요소가 제거됐는지/스타일이 바뀌었는지” 관찰
+- 확장 CSS: `src/cosmetic-test-cases.js`에서 테스트 대상의 표시 상태·계산된 스타일과 대조 요소의 표시 여부를 주기적으로 확인
 - Scriptlet 계열: 케이스의 `verification` 값에 따라 `src/scriptlet-verifiers/*`의 검증 로직으로 판정
 
 ### 4) 네트워크 기반 케이스를 추가한다면(MSW)
@@ -154,13 +161,29 @@ fetch/xhr 응답/요청을 건드리는 테스트는 브라우저에서 실제 A
 
 ## 🛠️ 개발 가이드
 
-### 코드 포맷팅
+### 로컬 실행
+
+처음 실행할 때는 저장소 루트에서 `npm install`로 개발 의존성을 설치합니다. 개발 서버는 다음 명령으로 실행합니다.
 
 ```bash
-npm run format
+npm run dev
 ```
 
-이 명령어는 Prettier를 사용하여 프로젝트의 모든 파일을 포맷팅합니다.
+[로컬 홈](http://localhost:3000/)에서 테스트 유형을 선택합니다. 요소 숨김은 `/extend-css-test.html?type=basic`, 일반 Scriptlet은 `/scriptlet-test.html?type=no-xhr-if`처럼 열립니다. 쿠키·저장소 테스트는 홈이나 사이드바에서 선택하면 초기값을 준비하고 `/cookie-scope/scriptlet-test.html`로 이동합니다.
+
+자동 테스트는 `npm test`, 배포용 파일 생성은 `npm run build`로 실행합니다. 빌드 결과는 `dist/`에 생성됩니다.
+
+### 코드 포맷팅
+
+프로젝트 전체의 포맷을 맞출 때는 먼저 작업 중인 파일을 확인하고, 실행 후 변경 내용을 검토합니다.
+
+```bash
+git status --short
+npm run format
+git diff
+```
+
+`npm run format`은 `prettier --write .`을 실행해 변경 여부와 관계없이 Prettier가 지원하는 파일을 제자리에서 포맷팅합니다. `.prettierignore`에 지정된 `dist`와 `node_modules`는 제외합니다. README 한 파일의 형식만 확인할 때는 `npx prettier --check README.md`를 사용합니다.
 
 ## 📈 향후 계획
 
@@ -169,8 +192,8 @@ npm run format
 
 ## 📌 주의사항
 
-- 테스트 전 최신 버전의 Unicorn Pro가 설치되어 있는지 확인하세요
-- 규칙 적용 후 페이지 새로고침이 필요할 수 있습니다
+- 홈의 `테스트 규칙 전체 복사`는 모든 유형의 규칙을 복사합니다. Scriptlet 테스트는 한 번에 한 유형만 켜세요.
+- `no-xhr-if`와 `trusted-json-edit-xhr-request`를 함께 켜면 `no-xhr-if`의 모든 케이스가 실패할 수 있습니다. `no-xhr-if`를 검사할 때는 `trusted-json-edit-xhr-request`를 끄고 새로고침하세요.
 
 ## 🤝 기여 방법
 
