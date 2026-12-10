@@ -283,6 +283,7 @@ export const noXhrIfMockResponses = {
     '/api/block-rand': 'original-response-rand',
     '/api/block-method-rand': 'original-response-method-rand',
     '/api/redefine-nxif-constructor': 'original-response-redefine-nxif-constructor',
+    '/api/block-completion-timing': 'original-response-block-completion-timing',
     '/api/abort-pending-xhr': 'original-response-abort-pending-xhr',
 };
 
