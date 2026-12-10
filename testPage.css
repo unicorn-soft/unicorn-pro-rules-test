@@ -757,25 +757,33 @@ code,
 }
 
 .scriptlet-case:is(
-    :has(.target-box[success]):not(:has(.comparison-row)),
-    :has(.comparison-row):not(:has(.shadow-dom-comparison-box:not([success])))
-) > .title:not(:has(.result-status)) {
+        :has(.target-box[success]):not(:has(.comparison-row)),
+        :has(.comparison-row):not(
+            :has(.shadow-dom-comparison-box:not([success]))
+        )
+    )
+    > .title:not(:has(.result-status)) {
     background: #edf9f0;
 }
 
 .scriptlet-case:is(
-    :has(.target-box[success]):not(:has(.comparison-row)),
-    :has(.comparison-row):not(:has(.shadow-dom-comparison-box:not([success])))
-) > .title:not(:has(.result-status))::after {
+        :has(.target-box[success]):not(:has(.comparison-row)),
+        :has(.comparison-row):not(
+            :has(.shadow-dom-comparison-box:not([success]))
+        )
+    )
+    > .title:not(:has(.result-status))::after {
     content: '성공';
     color: #18603b;
 }
 
-.scriptlet-case:has(.box[data-status='fail']) > .title:not(:has(.result-status)) {
+.scriptlet-case:has(.box[data-status='fail'])
+    > .title:not(:has(.result-status)) {
     background: #fdf0f0;
 }
 
-.scriptlet-case:has(.box[data-status='fail']) > .title:not(:has(.result-status))::after {
+.scriptlet-case:has(.box[data-status='fail'])
+    > .title:not(:has(.result-status))::after {
     content: '실패';
     color: #933333;
 }
