@@ -23,13 +23,16 @@ export function prepareStorageCookieTests(type, cases) {
     if (!STORAGE_COOKIE_TYPES.has(type)) return;
     const isCookie = type.includes('cookie');
     const secure =
-        type === 'trusted-set-cookie' && window.isSecureContext ? '; Secure' : '';
+        type === 'trusted-set-cookie' && window.isSecureContext
+            ? '; Secure'
+            : '';
 
     for (const { setup = {} } of cases) {
         for (const [name, value] of Object.entries(setup)) {
             if (isCookie) {
                 clearTestCookie(name, ['/']);
-                if (value !== null) document.cookie = `${name}=${value}; Path=/${secure}`;
+                if (value !== null)
+                    document.cookie = `${name}=${value}; Path=/${secure}`;
             } else if (value === null) {
                 localStorage.removeItem(name);
             } else {

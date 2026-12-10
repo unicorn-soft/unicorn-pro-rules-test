@@ -1,10 +1,7 @@
 import { recordObservation } from '../test-results.js';
 import { runWithPolling } from './polling.js';
 
-export function verifyTrustedJsonEditRequest(
-    verification,
-    parentBox
-) {
+export function verifyTrustedJsonEditRequest(verification, parentBox) {
     const parts = verification.split(':');
     const type = parts[0];
     const target = parts[1];

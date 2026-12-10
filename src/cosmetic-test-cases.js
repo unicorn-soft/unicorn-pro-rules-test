@@ -36,15 +36,21 @@ export function createCosmeticSection(
     const sample = createCase(target);
     sample.classList.remove('case');
     const sharedPreview = testControl?.sharedPreview;
-    const sharedTargets = sharedPreview ? [...sample.querySelectorAll(testTarget)] : null;
-    const sharedControl = sharedPreview ? sample.querySelector(testControl.selector) : null;
+    const sharedTargets = sharedPreview
+        ? [...sample.querySelectorAll(testTarget)]
+        : null;
+    const sharedControl = sharedPreview
+        ? sample.querySelector(testControl.selector)
+        : null;
     const hadTarget =
         sample.matches(testTarget) || Boolean(sample.querySelector(testTarget));
     const controlPreview = document.createElement('p');
     controlPreview.textContent = testControl?.label ?? '계속 보여야 하는 요소';
     for (const [label, item] of [
         [
-            testTargetLabel ? `테스트 대상 · ${testTargetLabel}` : '테스트 대상',
+            testTargetLabel
+                ? `테스트 대상 · ${testTargetLabel}`
+                : '테스트 대상',
             sample,
         ],
         ['대조 요소', controlPreview],
@@ -76,21 +82,26 @@ export function createCosmeticSection(
     const formatStyles = (values) =>
         values
             .map(([key, value]) => {
-                const property = key.replace(/[A-Z]/g, (letter) => '-' + letter.toLowerCase());
+                const property = key.replace(
+                    /[A-Z]/g,
+                    (letter) => '-' + letter.toLowerCase()
+                );
                 return `${property}: ${value}`;
             })
             .join(', ');
     const results = document.createElement('dl');
     results.className = 'cosmetic-observations';
-    const observations = ['기대 동작', '현재 상태', '대조 요소 상태'].map((label) => {
-        const group = document.createElement('div');
-        const term = document.createElement('dt');
-        term.textContent = label;
-        const value = document.createElement('dd');
-        group.append(term, value);
-        results.appendChild(group);
-        return value;
-    });
+    const observations = ['기대 동작', '현재 상태', '대조 요소 상태'].map(
+        (label) => {
+            const group = document.createElement('div');
+            const term = document.createElement('dt');
+            term.textContent = label;
+            const value = document.createElement('dd');
+            group.append(term, value);
+            results.appendChild(group);
+            return value;
+        }
+    );
     observations[0].textContent = hides
         ? '숨김'
         : checkStyle
@@ -115,7 +126,9 @@ export function createCosmeticSection(
     const expectedState = hides ? '숨김' : '표시';
 
     return () => {
-        const targets = sharedTargets ?? [...targetPreview.querySelectorAll(testTarget)];
+        const targets = sharedTargets ?? [
+            ...targetPreview.querySelectorAll(testTarget),
+        ];
         const control = sharedPreview
             ? sharedControl
             : testControl
@@ -143,7 +156,8 @@ export function createCosmeticSection(
         });
         const observed =
             readings.find(
-                ({ state, matches }) => state === '표시' && (!checkStyle || !matches)
+                ({ state, matches }) =>
+                    state === '표시' && (!checkStyle || !matches)
             ) ??
             readings.find(({ matches }) => !matches) ??
             readings[0];
@@ -152,18 +166,24 @@ export function createCosmeticSection(
         const controlState = cosmeticElementState(control);
         const actual =
             !hides && styles.length > 0 && observed?.state === '표시'
-                ? formatStyles(styles.map(([key]) => [key, observed.style[key]]))
+                ? formatStyles(
+                      styles.map(([key]) => [key, observed.style[key]])
+                  )
                 : targetState;
         const matches = checkStyle
-            ? readings.length > 0 && readings.every((reading) => reading.matches)
+            ? readings.length > 0 &&
+              readings.every((reading) => reading.matches)
             : hadTarget && targets.length === 0;
         const passed = matches && controlState === '표시';
         const status = passed ? 'success' : 'fail';
         previewStates.forEach(({ figure, stateBadge }, index) => {
             const state = index === 0 ? targetState : controlState;
-            const match = String(index === 0 ? Boolean(matches) : state === '표시');
+            const match = String(
+                index === 0 ? Boolean(matches) : state === '표시'
+            );
             if (figure.dataset.match !== match) figure.dataset.match = match;
-            if (stateBadge.textContent !== state) stateBadge.textContent = state;
+            if (stateBadge.textContent !== state)
+                stateBadge.textContent = state;
         });
         if (section.dataset.status !== status) {
             section.dataset.status = status;

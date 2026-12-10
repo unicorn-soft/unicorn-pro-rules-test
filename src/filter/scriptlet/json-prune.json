@@ -60,8 +60,21 @@
         "scriptlet": "json-prune",
         "scriptletParams": ["item7.ads7", "match7"],
         "beforeValue": {
-            "matched": { "match7": true, "item7": { "hasOwnProperty": false, "ads7": 1, "content7": "keep" } },
-            "unmatched": { "item7": { "hasOwnProperty": false, "ads7": 1, "content7": "keep" } }
+            "matched": {
+                "match7": true,
+                "item7": {
+                    "hasOwnProperty": false,
+                    "ads7": 1,
+                    "content7": "keep"
+                }
+            },
+            "unmatched": {
+                "item7": {
+                    "hasOwnProperty": false,
+                    "ads7": 1,
+                    "content7": "keep"
+                }
+            }
         },
         "observations": [
             { "label": "조건을 충족한 입력", "key": "matched" },

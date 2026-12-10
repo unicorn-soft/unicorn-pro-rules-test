@@ -149,9 +149,48 @@
         ],
         "target": "<div class='target'><script>\nwindow.tjexr_15 = null;\ndocument.getElementById('tjexr_15_btn').addEventListener('click', () => {\n    const post = (first, second) => new Promise((resolve) => {\n        const body = {\n            batch: 'sample',\n            items: [\n                { id: 'candidate', first: { kind: first }, second: { kind: second } },\n                { id: 'keep', first: { kind: 'content', text: 'keep' } },\n            ],\n        };\n        const xhr = new XMLHttpRequest();\n        xhr.open('POST', '/api/edit-xhr-request-wildcard-order');\n        xhr.setRequestHeader('Content-Type', 'application/json');\n        xhr.responseType = 'json';\n        xhr.onload = () => resolve(xhr.status === 200 ? xhr.response : null);\n        xhr.onerror = () => resolve(null);\n        xhr.send(JSON.stringify(body, null, 2));\n    });\n    Promise.all([post('ad', 'content'), post('content', 'ad'), post('content', 'content')])\n        .then(([firstMatch, secondMatch, noMatch]) => {\n            window.tjexr_15 = { firstMatch, secondMatch, noMatch };\n        });\n}, { once: true });\n</script></div>",
         "beforeValue": {
-            "firstMatch": {"batch":"sample","items":[{"id":"candidate","first":{"kind":"ad"},"second":{"kind":"content"}},{"id":"keep","first":{"kind":"content","text":"keep"}}]},
-            "secondMatch": {"batch":"sample","items":[{"id":"candidate","first":{"kind":"content"},"second":{"kind":"ad"}},{"id":"keep","first":{"kind":"content","text":"keep"}}]},
-            "noMatch": {"batch":"sample","items":[{"id":"candidate","first":{"kind":"content"},"second":{"kind":"content"}},{"id":"keep","first":{"kind":"content","text":"keep"}}]}
+            "firstMatch": {
+                "batch": "sample",
+                "items": [
+                    {
+                        "id": "candidate",
+                        "first": { "kind": "ad" },
+                        "second": { "kind": "content" }
+                    },
+                    {
+                        "id": "keep",
+                        "first": { "kind": "content", "text": "keep" }
+                    }
+                ]
+            },
+            "secondMatch": {
+                "batch": "sample",
+                "items": [
+                    {
+                        "id": "candidate",
+                        "first": { "kind": "content" },
+                        "second": { "kind": "ad" }
+                    },
+                    {
+                        "id": "keep",
+                        "first": { "kind": "content", "text": "keep" }
+                    }
+                ]
+            },
+            "noMatch": {
+                "batch": "sample",
+                "items": [
+                    {
+                        "id": "candidate",
+                        "first": { "kind": "content" },
+                        "second": { "kind": "content" }
+                    },
+                    {
+                        "id": "keep",
+                        "first": { "kind": "content", "text": "keep" }
+                    }
+                ]
+            }
         },
         "observations": [
             {

@@ -47,9 +47,7 @@
         "title": "여러 Shadow Root에 CSS 주입",
         "desc": "동일한 CSS 규칙을 페이지의 여러 Shadow Root에 모두 적용한다.",
         "scriptlet": "inject-css-in-shadow-dom",
-        "scriptletParams": [
-            ".icsd_target_4 { opacity: 0.25 !important; }"
-        ],
+        "scriptletParams": [".icsd_target_4 { opacity: 0.25 !important; }"],
         "target": "<div class='target'><div class='icsd_host_4'><template shadowrootmode='open'><div class='icsd_target_4'>다중 Root 주입 대상 1</div></template></div><div class='icsd_host_4'><template shadowrootmode='open'><div class='icsd_target_4'>다중 Root 주입 대상 2</div></template></div><script>(function(){const hosts=Array.from(document.querySelectorAll('.icsd_host_4'));window.icsd_check_4=function(){return hosts.length===2&&hosts.every(function(host){const el=host.shadowRoot&&host.shadowRoot.querySelector('.icsd_target_4');return el!==null&&getComputedStyle(el).opacity==='0.25';});};}());</script></div>",
         "verification": "functionCall:icsd_check_4:true"
     },

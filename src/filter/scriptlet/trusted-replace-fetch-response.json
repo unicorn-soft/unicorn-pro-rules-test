@@ -68,7 +68,11 @@
         "desc": "리다이렉트 뒤 원본 응답과 복제본에서 최종 URL, 응답 유형(type), 리다이렉트 여부(redirected), 치환 본문을 차례로 확인합니다.",
         "beforeValue": "/api/replace-final7|basic|true|original||/api/replace-final7|basic|true|original",
         "scriptlet": "trusted-replace-fetch-response",
-        "scriptletParams": ["original", "replaced", "url:/api/replace-redirect7"],
+        "scriptletParams": [
+            "original",
+            "replaced",
+            "url:/api/replace-redirect7"
+        ],
         "target": "<div class='target'><script>\nwindow.trfr_7 = null;\ndocument.getElementById('trfr_7_btn').addEventListener('click', async (event) => {\n    event.currentTarget.disabled = true;\n    const finalUrl = new URL('/api/replace-final7', location.origin);\n    const describe = async (response) => {\n        const url = response.url === finalUrl.href ? finalUrl.pathname : JSON.stringify(response.url);\n        return [url, response.type, JSON.stringify(response.redirected), await response.text()].join('|');\n    };\n    try {\n        const response = await fetch('/api/replace-redirect7');\n        const clone = response.clone();\n        const results = await Promise.all([describe(response), describe(clone)]);\n        window.trfr_7 = results.join('||');\n    } catch (error) {\n        window.trfr_7 = error.message;\n    }\n}, { once: true });\n</script></div>",
         "verification": "textEquals:window.trfr_7:/api/replace-final7|basic|true|replaced||/api/replace-final7|basic|true|replaced"
     },
@@ -79,7 +83,11 @@
         "desc": "POST 전용 치환 규칙을 적용한 뒤 요청을 실행합니다. GET → POST는 실제 POST로 전달되어 본문이 치환되고, POST → PUT은 실제 PUT으로 전달되어 전체 본문이 그대로인지 확인합니다.",
         "beforeValue": "POST|Sample advertisement content||PUT|Sample advertisement content",
         "scriptlet": "trusted-replace-fetch-response",
-        "scriptletParams": ["advertisement", "filtered", "url:/api/replace-method8 method:POST"],
+        "scriptletParams": [
+            "advertisement",
+            "filtered",
+            "url:/api/replace-method8 method:POST"
+        ],
         "target": "<div class='target'><script>\nwindow.trfr_8 = null;\ndocument.getElementById('trfr_8_btn').addEventListener('click', async (event) => {\n    event.currentTarget.disabled = true;\n    const runMethodOverride = async (requestMethod, method) => {\n        const request = new Request('/api/replace-method8', { method: requestMethod });\n        const response = await fetch(request, { method });\n        return [response.headers.get('X-QA-Request-Method'), await response.text()].join('|');\n    };\n    try {\n        const results = await Promise.all([\n            runMethodOverride('GET', 'POST'),\n            runMethodOverride('POST', 'PUT'),\n        ]);\n        window.trfr_8 = results.join('||');\n    } catch (error) {\n        window.trfr_8 = error.message;\n    }\n}, { once: true });\n</script></div>",
         "verification": "textEquals:window.trfr_8:POST|Sample filtered content||PUT|Sample advertisement content"
     },

@@ -89,9 +89,9 @@ function verifyCookieAttribute(
             ? defaultCookiePath(location.pathname)
             : attribute === 'domain'
               ? (expected === 'hostname'
-                  ? location.hostname
-                  : expected
-              ).toLowerCase()
+                    ? location.hostname
+                    : expected
+                ).toLowerCase()
               : attribute === 'expires'
                 ? Number(expected)
                 : expected;
@@ -478,9 +478,10 @@ export function verifyStorageCookie(
         : getCookieValue;
     observationReaders.set(parentBox, () => ({
         actual: readValue(name),
-        expected: option && type !== 'cookieValue' && type !== 'storageValue'
-            ? { value: expected, option, optionValue: optionValue ?? null }
-            : expected,
+        expected:
+            option && type !== 'cookieValue' && type !== 'storageValue'
+                ? { value: expected, option, optionValue: optionValue ?? null }
+                : expected,
     }));
 
     if (pageType === 'trusted-set-cookie' && !window.isSecureContext) {
