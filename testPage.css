@@ -443,6 +443,13 @@ body > .test-layout {
     margin-block-start: 0;
 }
 
+.cosmetic-preview-surface [data-cosmetic-part]::before {
+    content: attr(data-cosmetic-part);
+    display: block;
+    color: #475467;
+    font: 600 0.8125rem/1.5 sans-serif;
+}
+
 .cosmetic-shared-previews {
     grid-template-columns: repeat(2, minmax(0, 1fr));
 }
@@ -458,27 +465,26 @@ body > .test-layout {
     margin-top: 0;
 }
 
-/* 좌우 표본의 공통 조상을 DOM에 유지해 규칙의 구조 조건을 공유한다. */
-.cosmetic-shared-sample {
+/* 각 항목을 좌우에 표시하면서 DOM에서는 같은 목록의 자식으로 둔다. */
+.cosmetic-shared-previews > ul {
     display: contents;
 }
 
-.cosmetic-shared-sample > [data-preview-side] {
+.cosmetic-shared-previews > ul > li {
     grid-row: 2;
     align-self: start;
-    min-width: 0;
     margin: 0.75rem 1.6875rem 0;
     list-style-position: inside;
     overflow-wrap: anywhere;
 }
 
 .cosmetic-shared-previews > figure:first-child,
-.cosmetic-shared-sample > [data-preview-side='target'] {
+.cosmetic-shared-previews > ul > li:first-child {
     grid-column: 1;
 }
 
 .cosmetic-shared-previews > figure:nth-child(2),
-.cosmetic-shared-sample > [data-preview-side='control'] {
+.cosmetic-shared-previews > ul > li:nth-child(2) {
     grid-column: 2;
 }
 
