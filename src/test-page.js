@@ -17,6 +17,7 @@ import { verifyTrustedReplaceBase } from './scriptlet-verifiers/trusted-replace.
 import { verifyTrustedReplaceNodeText } from './scriptlet-verifiers/trusted-replace-node-text.js';
 import { verifyNoXhrIf } from './scriptlet-verifiers/no-xhr-if.js';
 import { verifyNoFetchIf } from './scriptlet-verifiers/no-fetch-if.js';
+import { verifySpoofCss } from './scriptlet-verifiers/spoof-css.js';
 import { verifyRemoveNodeText } from './scriptlet-verifiers/remove-node-text.js';
 import { verifyTrustedJsonEditRequest } from './scriptlet-verifiers/trusted-json-edit-request.js';
 import { verifyStorageCookie } from './scriptlet-verifiers/storage-cookie.js';
@@ -101,6 +102,7 @@ async function enableMocking() {
     };
     if (
         STORAGE_COOKIE_TYPES.has(type) ||
+        type === 'spoof-css' ||
         type === 'trusted-replace-node-text' ||
         type === 'remove-node-text'
     ) {
@@ -639,6 +641,8 @@ function observeScriptletResult(
             return verifyNoXhrIf(targetEl, verification, parentBox);
         case 'no-fetch-if':
             return verifyNoFetchIf(targetEl, verification, parentBox);
+        case 'spoof-css':
+            return verifySpoofCss(targetEl, parentBox);
         case 'remove-node-text':
             return verifyRemoveNodeText(targetEl, verification, parentBox);
         default:

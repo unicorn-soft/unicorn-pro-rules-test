@@ -12,6 +12,7 @@ import trustedReplaceOutboundCases from './filter/scriptlet/trusted-replace-outb
 import abortScriptCases from './filter/scriptlet/abort-current-inline-script.json';
 import noXhrCases from './filter/scriptlet/no-xhr-if.json';
 import noFetchCases from './filter/scriptlet/no-fetch-if.json';
+import spoofCssCases from './filter/scriptlet/spoof-css.json';
 import hideInShadowDomCases from './filter/scriptlet/hide-in-shadow-dom.json';
 import injectCssInShadowDomCases from './filter/scriptlet/inject-css-in-shadow-dom.json';
 import removeInShadowDomCases from './filter/scriptlet/remove-in-shadow-dom.json';
@@ -38,6 +39,7 @@ const testCase = {
     'abort-current-inline-script': abortScriptCases,
     'no-xhr-if': noXhrCases,
     'no-fetch-if': noFetchCases,
+    'spoof-css': spoofCssCases,
     'hide-in-shadow-dom': hideInShadowDomCases,
     'inject-css-in-shadow-dom': injectCssInShadowDomCases,
     'remove-in-shadow-dom': removeInShadowDomCases,
